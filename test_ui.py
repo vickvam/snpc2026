@@ -249,3 +249,26 @@ with sync_playwright() as p:
   t.set_viewport_size({'width':w,'height':640})
   assert t.evaluate("document.querySelector('.pages').offsetHeight<=36 && document.body.scrollWidth<=innerWidth")
  assert not errors,errors
+ t.evaluate("""load({source:'SSCASN',data:Array.from({length:28683},(_,i)=>({nama_jabatan:'Analis '+i,instansi:'Kementerian',nama_event:'Seleksi CASN Nasional 2026',event_id:'evt',jenis_formasi:'Umum',lokasi_formasi:'Unit '+i}))});choose(0)""")
+ assert t.locator('#toTop').is_hidden()
+ for size in (5,10,20,50,100):
+  t.select_option('#sizeChoice',str(size))
+  assert t.locator('article').count()==size
+  assert t.evaluate('pageCount()')==(28683+size-1)//size
+  assert t.evaluate('document.body.scrollWidth<=innerWidth')
+ t.select_option('#sizeChoice','0')
+ assert t.evaluate("pageCount()===1 && visible.length===28683 && localStorage.pageSize==='0'")
+ assert t.locator('.pager').count()==0
+ t.evaluate('scrollTo(0,document.body.scrollHeight)')
+ t.locator('article').nth(39).wait_for(state='attached')
+ t.locator('article').nth(21).locator('button').click()
+ assert t.evaluate('!!fav[visible[21]._id]') and t.locator('article').count()==40
+ t.locator('#toTop').click()
+ t.locator('#toTop').wait_for(state='hidden')
+ assert t.evaluate('scrollY===0')
+ t.fill('#q','Analis 28682')
+ assert t.locator('article').count()==1
+ t.evaluate('home();choose(0)')
+ assert t.locator('#sizeChoice').input_value()=='0'
+ t.select_option('#sizeChoice','20')
+ assert not errors, errors

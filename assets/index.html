@@ -121,9 +121,18 @@ body{padding-bottom:84px}
  .landing~.event{padding:9px 12px;margin:6px 0}.landing~h2{margin:10px 0 6px}
  nav{padding:5px 10px}nav button{padding:5px}body{padding-bottom:66px}
 }
+main:has(#list){padding-bottom:56px}
+#toTop{position:fixed;z-index:3;right:max(16px,calc(50% - 320px));bottom:88px;width:46px;height:46px;padding:0;justify-content:center;border-radius:50%;background:#105b51;color:white;box-shadow:0 4px 15px #0c403b40;border:2px solid #d9f4e9}
+#toTop:active{background:#093e38}
+@media(max-height:710px){#toTop{bottom:73px}}
+.resultHead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:13px 0 6px}
+.resultHead h2{font-size:17px;margin:0}
+.resultHead label{display:flex;align-items:center;gap:6px;font-size:12px;color:#446262;margin:0}
+#sizeChoice{width:auto;font-size:13px;font-weight:650;margin:0;padding:6px 5px;border-radius:10px;color:#105b51;background:#e3f2ec;border:1px solid #cde4dc}
+#list.continuous article{content-visibility:auto;contain-intrinsic-size:auto 460px}
 </style>
 <header><svg width="38" height="38" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#0b3341"/><path fill="#53dece" d="M70 25A32 32 0 1 0 79 56L68 56A21 21 0 1 1 62 33Z"/><path fill="#f6d37a" d="M32 46L39 39L48 48L72 24L79 31L48 62Z"/></svg>CASN 2026 Tracker<button class="right soft" style="font-size:12px" onclick="sync()" id="sync"></button></header>
-<main></main><nav></nav><div id=overlay hidden onclick="if(event.target===this)hide()"><section class=sheet></section></div><div id=toast hidden></div>
+<main></main><button hidden id=toTop aria-label="Kembali ke atas" onclick="window.scrollTo(0,0)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l7-7 7 7M12 4v16"/></svg></button><nav></nav><div id=overlay hidden onclick="if(event.target===this)hide()"><section class=sheet></section></div><div id=toast hidden></div>
 <script>
 const $=s=>document.querySelector(s), el=s=>document.getElementById(s);
 const paths=['M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0','M6 4Q6 3 7 3H17Q18 3 18 4V21L12 17 6 21Z','M5 3H15L20 8V21H5Z M9 11H16M9 15H14','M3 12a9 9 0 0 1 16-5l2 2m0-6v6h-6M21 12A9 9 0 0 1 5 17L3 15m0 6v-6h6','M3 7H8M12 7H21M3 17H13M17 17H21M8 5H12V9H8ZM13 15H17V19H13Z','M12 22S4 14 4 9a8 8 0 0 1 16 0Q20 14 12 22ZM10 9a2 2 0 1 1 4 0 2 2 0 1 1-4 0','M4 12H20M13 5L20 12 13 19','M5 5L19 19M5 19L19 5','M2 9L12 4 22 9 12 14ZM6 11V17Q12 21 18 17V11M22 9V16'];
@@ -243,6 +252,8 @@ function choose(i){selected=groups[i]||{name:'Semua seleksi',items:rows};pool=se
 function home(){selected=null;go(0)}
 function go(p){
  if(pending&&!p&&!selected&&!demo){load(pending);return}
+ moreCards?.disconnect();
+ el('toTop').hidden=true;
  page=p;currentPage=1;scrollTo(0,0);
  $('nav').innerHTML=['Jelajah','Favorit & Berkas'].map((n,i)=>'<button class="'+(i===p?'on':'')+'" onclick="go('+i+')">'+icon(i)+n+'</button>').join('');
  const intro='';
@@ -486,8 +497,23 @@ function match(r){
 }
 function saved(){return Object.values(fav).filter(r=>r._id.startsWith('['+demo+',')).map(r=>rows.find(x=>x._id===r._id)||r)}
 let visible=[];
-const pageSize=20;
-function pageCount(){return Math.max(1,Math.ceil(visible.length/pageSize))}
+const sizes=[5,10,20,50,100,0];
+let pageSize=Number(localStorage.getItem('pageSize')??20),moreCards,cardEnd=0;
+if(!sizes.includes(pageSize))pageSize=20;
+function setSize(value){
+ pageSize=Number(value);
+ localStorage.setItem('pageSize',value);
+ currentPage=1;
+ render()
+}
+function updateTop(){
+ el('toTop').hidden=!el('list')||scrollY<180
+}
+window.addEventListener('scroll',updateTop,{passive:true});
+function resultHeader(){
+ return '<div class=resultHead><h2>'+fmt(visible.length)+' hasil</h2><label>Per halaman<select id=sizeChoice onchange="setSize(this.value)">'+sizes.map(n=>'<option value="'+n+'" '+(pageSize===n?'selected':'')+'>'+(n||'Semua')+'</option>').join('')+'</select></label></div>'
+}
+function pageCount(){return Math.max(1,pageSize?Math.ceil(visible.length/pageSize):1)}
 function changePage(n,control){
  if(!Number.isInteger(n)||n<1||n>pageCount())return;
  const bar=control.closest('.pages');
@@ -508,7 +534,7 @@ function pager(){
  return '<div class=pages><div class=pager><button aria-label="Sebelumnya" '+(currentPage===1?'disabled':'')+' onclick="changePage('+(currentPage-1)+',this)">‹</button>'+numbers+'<button aria-label="Selanjutnya" '+(currentPage===total?'disabled':'')+' onclick="changePage('+(currentPage+1)+',this)">›</button></div>'+
  '<form class=jump onsubmit="event.preventDefault();changePage(Number(this.elements.destination.value),this)"><input name=destination type=number inputmode=numeric enterkeyhint="go" aria-label="Nomor halaman, tekan Enter untuk pindah" required min=1 max="'+total+'" value="'+currentPage+'"><span>/ '+fmt(total)+'</span></form></div>'
 }
-function render(){
+function render(retain=0){
  if(el('chips'))el('chips').innerHTML=Object.entries(filters).map(([k,v])=>'<button class=tag onclick="removeFilter(\''+k+'\')">'+esc(v)+' ×</button>').join('');
  visible=page?saved():pool.filter(match);
  if(!page&&filters.sort)visible=sortResults(visible,filters.sort);
@@ -516,15 +542,39 @@ function render(){
  currentPage=Math.min(currentPage,pageCount());
  const start=(currentPage-1)*pageSize;
  const navigation=pager();
- el('list').innerHTML=(!page?'<h2>'+fmt(visible.length)+' hasil</h2>'+(filters.sort?.startsWith('Gaji')?'<p>Urutan berdasarkan gaji minimum. Formasi tanpa gaji minimum tampil terakhir.</p>':''):'')+navigation+(!visible.length?'<article>'+(page?'Simpan formasi dengan ikon penanda di Jelajah untuk melihat favorit dan menyiapkan berkas.':'Hasil tidak ditemukan. Coba kurangi filter atau ubah kata kunci.')+'</article>':'')+visible.slice(start,start+pageSize).map((r,index)=>{
+ moreCards?.disconnect();
+ const list=el('list');
+ list.classList.toggle('continuous',!pageSize);
+ cardEnd=Math.min(visible.length,start+(pageSize||Math.max(20,retain)));
+ list.innerHTML=resultHeader()+(!page&&filters.sort?.startsWith('Gaji')?'<p>Urutan berdasarkan gaji minimum. Formasi tanpa gaji minimum tampil terakhir.</p>':'')+navigation+(!visible.length?'<article>'+(page?'Simpan formasi dengan ikon penanda di Jelajah untuk melihat favorit dan menyiapkan berkas.':'Hasil tidak ditemukan. Coba kurangi filter atau ubah kata kunci.')+'</article>':cards(start,cardEnd))+navigation;
+ if(!pageSize && cardEnd<visible.length){
+  moreCards=new IntersectionObserver(([entry],observer)=>{
+   if(!entry.isIntersecting||observer!==moreCards||entry.target!==list.lastElementChild)return;
+   observer.disconnect();
+   const end=Math.min(cardEnd+20,visible.length);
+   list.insertAdjacentHTML('beforeend',cards(cardEnd,end));
+   cardEnd=end;
+   if(cardEnd<visible.length)observer.observe(list.lastElementChild)
+  },{rootMargin:'1200px 0px'});
+  moreCards.observe(list.lastElementChild)
+ }
+ updateTop()
+}
+function cards(start,end){
+ return visible.slice(start,end).map((r,index)=>{
  const i=start+index;
  const d=docs(r), count=d.filter(x=>checks[key(r,x)]).length;
  return '<article onclick="detail('+i+')"><div class=row><span class=tag>'+esc(r.jenis_pengadaan||'ASN')+'</span><span class=muted>'+esc(r.jenis_formasi)+'</span><button class="plain right" aria-label="Favorit" onclick="event.stopPropagation();star('+i+')">'+icon(1,22,!!fav[r._id])+'</button></div>'+((page||!selected.id)&&r.nama_event?'<small class=muted>'+esc(r.nama_event)+'</small>':'')+'<h3>'+esc(r.nama_jabatan)+'</h3><div class=row>'+brand(r.instansi)+'<b>'+esc(r.instansi)+'</b></div><p>'+icon(5,15)+' '+esc(r.lokasi_formasi||'Lokasi belum tersedia')+'</p><p class=snippet>'+icon(8,16)+' '+esc(!page&&filters.level?majors(r.nama_pendidikan).filter(m=>degree(m)[0]===filters.level).join(' · '):r.nama_pendidikan||'Cek kualifikasi di instansi')+'</p>'+(countText(r)?'<span class=majorCount>'+countText(r)+'</span>':'')+stats(r)+(page===1?'<progress value="'+count+'" max="'+(d.length||1)+'"></progress><p>'+count+' dari '+d.length+' berkas siap</p>':'')+'<div class="row line"><b>Lihat detail</b><span class=right>'+d.length+' berkas '+icon(6,15)+'</span></div></article>'
- }).join('')+navigation
+ }).join('')
 }
-function star(i){let r=visible[i];if(fav[r._id])delete fav[r._id];else fav[r._id]=r;localStorage.fav=JSON.stringify(fav);if(page){const heading=$('.hero>span');if(heading)heading.textContent=saved().length+' tersimpan'}render()}
+function refreshCard(i){
+ if(pageSize||page){render(cardEnd);return}
+ const card=el('list').querySelectorAll('article')[i];
+ if(card)card.innerHTML=new DOMParser().parseFromString(cards(i,i+1),'text/html').querySelector('article').innerHTML
+}
+function star(i){let r=visible[i];if(fav[r._id])delete fav[r._id];else fav[r._id]=r;localStorage.fav=JSON.stringify(fav);if(page){const heading=$('.hero>span');if(heading)heading.textContent=saved().length+' tersimpan'}refreshCard(i)}
 const key=(r,d)=>JSON.stringify([r._id,d.nama]);
-function tick(i,j,t){let r=visible[i];checks[key(r,docs(r)[j])]=t.checked;localStorage.checks=JSON.stringify(checks);if(!fav[r._id]){star(i);tell('Formasi disimpan di Favorit')}else render()}
+function tick(i,j,t){let r=visible[i];checks[key(r,docs(r)[j])]=t.checked;localStorage.checks=JSON.stringify(checks);if(!fav[r._id]){star(i);tell('Formasi disimpan di Favorit')}else refreshCard(i)}
 function detail(i){
  let r=visible[i],d=docs(r);
  const register=!demo&&/casn nasional/i.test(r.nama_event)?'<a class="wide primary register" style="display:flex;justify-content:center;padding:12px;border-radius:14px;text-decoration:none;font-weight:650" href="https://daftar-sscasn.bkn.go.id/login">Daftar Sekarang ↗</a>':'';
