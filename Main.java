@@ -12,14 +12,15 @@ import org.json.*;
 
 public class Main extends Activity {
     static final String URL="https://sscasn.bkn.go.id/daftar-formasi/";
-    LinearLayout root, panel;
+    FrameLayout root;
+    LinearLayout panel;
+    boolean preview;
     WebView app, portal;
     ValueCallback<Uri[]> upload;
     boolean busy;
     public void onCreate(Bundle b){
         super.onCreate(b);
-        root=new LinearLayout(this);
-        root.setOrientation(1);
+        root=new FrameLayout(this);
         root.setBackgroundColor(0xff103f40);
         if(android.os.Build.VERSION.SDK_INT>=35)
             root.setOnApplyWindowInsetsListener((v,w)->{
@@ -39,6 +40,14 @@ public class Main extends Activity {
                 Uri link=req.getUrl();
                 if(req.isForMainFrame() && portal==null && link.toString().startsWith("https://local.invalid/lookup?data=")){
                     try{open(new JSONObject(link.getQueryParameter("data")));}catch(Exception ignored){}
+                    return true;
+                }
+                if(link.toString().equals("https://local.invalid/cancel")){
+                    if(preview&&portal!=null)close();
+                    return true;
+                }
+                if(link.toString().equals("https://local.invalid/manual")){
+                    if(preview&&portal!=null)reveal();
                     return true;
                 }
                 String host=link.getHost();
@@ -83,9 +92,11 @@ public class Main extends Activity {
         }
     }
     void open(JSONObject target){
-        app.setVisibility(View.GONE);
+        preview=target!=null;
+        if(!preview)app.setVisibility(View.GONE);
         panel=new LinearLayout(this);panel.setOrientation(1);
         root.addView(panel,-1,-1);
+        if(preview){app.bringToFront();panel.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);}
         LinearLayout bar=new LinearLayout(this);
         panel.addView(bar,-1,-2);
         String[] labels={"Tutup","Muat ulang",target==null?"Ambil data":"Browser"};
@@ -116,22 +127,41 @@ public class Main extends Activity {
                 }catch(Exception ex){hint.setText("Pilih manual: "+title);}
             }
             public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
+                if(r.hasGesture()&&"https://daftar-sscasn.bkn.go.id/login".equals(r.getUrl().toString())){
+                    try{startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl()));}
+                    catch(android.content.ActivityNotFoundException e){Toast.makeText(Main.this,"Browser tidak ditemukan",Toast.LENGTH_SHORT).show();}
+                    return true;
+                }
                 return !r.getUrl().toString().startsWith(URL);
             }
         });
         panel.addView(portal,-1,-1);
+        if(preview){
+            WebView current=portal;
+            app.postDelayed(()->{if(portal==current&&preview)app.evaluateJavascript("lookupFallback()",null);},25000);
+        }
         portal.loadUrl(URL);
+    }
+    void reveal(){
+        preview=false;
+        panel.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        app.setVisibility(View.GONE);
+        panel.bringToFront();
     }
     void status(WebView v,TextView hint,String title,int n){
         if(v!=portal)return;
         v.evaluateJavascript("window.lookupStatus",value->{
             if(v!=portal)return;
-            if("\"opened\"".equals(value))hint.setText("Detail SSCASN · "+title);
-            else if("\"manual\"".equals(value)||n>=110)hint.setText("Pilih manual di bawah · "+title);
+            if("\"opened\"".equals(value)){hint.setText("Detail SSCASN · "+title);if(preview)reveal();}
+            else if("\"manual\"".equals(value)||n>=110){
+                hint.setText(title);
+                if(preview)app.evaluateJavascript("lookupFallback()",null);
+            }
             else v.postDelayed(()->status(v,hint,title,n+1),500);
         });
     }
     void close(){
+        preview=false;
         root.removeView(panel);panel.removeView(portal);portal.destroy();portal=null;
         app.setVisibility(View.VISIBLE);
     }
@@ -173,7 +203,7 @@ public class Main extends Activity {
         });
     }
     public void onBackPressed(){
-        if(portal!=null){if(!busy)close();return;}
+        if(portal!=null&&!preview){if(!busy)close();return;}
         app.evaluateJavascript("back()",x->{if(!"true".equals(x))moveTaskToBack(true);});
     }
 }

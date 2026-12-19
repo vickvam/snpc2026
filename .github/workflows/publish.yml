@@ -1,7 +1,7 @@
-name: Publish Lacak Formasi 1.4.0
+name: Publish CASN 2026 Tracker 1.5.0
 on:
   push:
-    branches: ['release/v1.4.0']
+    branches: ['release/v1.5.0']
 permissions:
   contents: write
 jobs:
@@ -14,10 +14,10 @@ jobs:
       - name: Verify Android package
         run: |
           sha256sum -c SHA256SUMS
-          "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify --verbose LacakFormasi.apk
+          "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify --verbose CASN2026Tracker.apk
       - name: Publish APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.4.0 LacakFormasi.apk --target "$GITHUB_SHA" --title "Lacak Formasi 1.4.0" --notes "Versi uji Android 8+ dengan tanda tangan debug. Pencarian formasi di halaman SSCASN dalam aplikasi dan warna tombol berbeda. Pilih manual jika hasil tidak unik. Data asli tidak disertakan. Sinkronisasi SSCASN di perangkat belum terverifikasi. Aplikasi independen."
-          gh release view v1.4.0 --json assets --jq '.assets[].name' | grep -Fx LacakFormasi.apk
+          gh release create v1.5.0 CASN2026Tracker.apk --target "$GITHUB_SHA" --title "CASN 2026 Tracker 1.5.0" --notes "Versi uji Android 8+ dengan tanda tangan debug. Nama dan ikon baru. Panel formasi langsung menampilkan data tersimpan sambil memuat detail SSCASN. Pencocokan situs di perangkat belum diverifikasi."
+          gh release view v1.5.0 --json assets --jq '.assets[].name' | grep -Fx CASN2026Tracker.apk

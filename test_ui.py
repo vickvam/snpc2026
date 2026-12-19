@@ -114,3 +114,23 @@ with sync_playwright() as p:
   assert t.evaluate("document.body.dataset.opened")== (None if ambiguous else 'second')
   assert t.evaluate("window.lookupStatus")==('manual' if ambiguous else 'opened')
  assert not errors,errors
+ t.goto(Path('assets/index.html').resolve().as_uri())
+ t.wait_for_timeout(200)
+ t.evaluate("""load({source:'Simulasi',data:[{nama_jabatan:'PENELAAH TEKNIS INTELIJEN',instansi:'Badan Intelijen Negara',nama_event:'Seleksi CASN Nasional 2026',jenis_pengadaan:'CPNS',jenis_formasi:'UMUM',jumlah:2,usia_min:18,usia_max:35,penghasilan_min:4500000,penghasilan_max:6500000,lokasi_formasi:'PENELAAH TEKNIS INTELIJEN PADA DEPUTI BIDANG KONTRA INTELIJEN',nama_pendidikan:'S-1 KEBIJAKAN PUBLIK | S-1 POLITIK | S-1 HUKUM INTERNASIONAL | S-1 PSIKOLOGI'}]});choose(0)""")
+ for width in [320,375,420]:
+  t.set_viewport_size({'width':width,'height':820})
+  assert 'CASN 2026 Tracker' in t.inner_text('header')
+  assert 'Aplikasi independen' not in t.inner_text('main')
+  t.locator('article .external').click()
+  assert 'KONTRA INTELIJEN' in t.inner_text('.vacancy')
+  assert 'Rp 4.500.000' in t.inner_text('.facts')
+  assert t.evaluate("document.querySelector('.sheet').scrollWidth<=innerWidth && document.body.scrollWidth<=innerWidth")
+  t.locator('.topbar button').first.click()
+ assert not errors,errors
+ t.evaluate("load({source:'SSCASN',data:rows});choose(0)")
+ t.locator('article .external').click()
+ assert t.locator('.register').is_visible()
+ t.evaluate('lookupFallback()')
+ assert 'Pilih manual' in t.inner_text('#lookupState')
+ assert 'KONTRA INTELIJEN' in t.inner_text('.vacancy')
+ assert not errors,errors

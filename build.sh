@@ -15,5 +15,5 @@ fi
 if [ ! -f out/debug.jks ]; then
  keytool -genkeypair -keystore out/debug.jks -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
 fi
-"$BT/apksigner" sign --ks out/debug.jks --ks-pass pass:android --out LacakFormasi.apk out/aligned.apk
-"$BT/apksigner" verify --verbose LacakFormasi.apk
+"$BT/apksigner" sign --ks out/debug.jks --ks-pass pass:android --out CASN2026Tracker.apk out/aligned.apk
+"$BT/apksigner" verify --verbose CASN2026Tracker.apk

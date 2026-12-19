@@ -1,6 +1,6 @@
 <!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src 'self'; style-src 'unsafe-inline';script-src 'unsafe-inline'">
-<title>Lacak Formasi</title>
+<title>CASN 2026 Tracker</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:680px;background:#f4f6f3;color:#152f31;font:14px/1.55 system-ui,sans-serif;padding:0 18px 100px}button,input,select{font:inherit;color:inherit;border:0;border-radius:14px;background:white;padding:13px;max-width:100%}button{font-weight:650;cursor:pointer}button:active{transform:scale(.97)}header,.row,nav,button{display:flex;align-items:center;gap:9px}header{height:76px;font-size:19px;font-weight:800;letter-spacing:-.7px}svg{flex:none;vertical-align:middle}.right{margin-left:auto}.hero{background:linear-gradient(125deg,#113c3e,#14645e);border-radius:25px;color:white;position:relative;overflow:hidden;padding:23px 19px}.art{position:absolute;right:0;bottom:0;width:48%;max-width:205px}.hero>*:not(svg){position:relative}.tag,small{font-size:11px;font-weight:700;letter-spacing:.5px}.tag{display:inline-block;padding:5px 9px;background:#e2f2ec;color:#166155;border-radius:9px;margin:3px 4px 3px 0}.accent{background:#c0f887;color:#143f34}.hero small{color:#c0f887;letter-spacing:1.6px}h1{font-size:26px;line-height:1.15;letter-spacing:-1px;margin:10px 0 20px}h2{font-size:19px;letter-spacing:-.5px;margin:22px 0 12px}h3{font-size:16px;line-height:1.4;margin:9px 0}p{margin:6px 0;color:#587071;font-size:13px}article,.sheet{background:white;padding:17px;border:1px solid #e1e9e5;border-radius:21px;margin:12px 0;overflow-wrap:anywhere}article svg,p svg{color:#227567}.primary{background:#12564e;color:white;justify-content:center}.wide,input,select{width:100%}input,select{border:1px solid #dfe8e4;min-width:0}input:focus,select:focus{outline:2px solid #389785}label{display:block;font-size:13px;font-weight:650;margin:14px 0}label input,label select{margin-top:5px;font-size:15px;font-weight:400}input[type=checkbox]{width:20px;height:20px;accent-color:#166155;flex:none}nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:680px;background:white;border-top:1px solid #e3ebe9;padding:9px 10px 12px;justify-content:space-evenly}nav button{flex-direction:column;font-size:11px;gap:3px;color:#607574;flex:1;padding:7px}nav button.on,.soft{background:#e5f4ee;color:#115b51}.muted{font-size:12px;color:#657976}.plain{background:none;padding:8px}.step{background:#eaf5ef;color:#17695b;min-width:34px;height:34px;display:grid;place-items:center;border-radius:12px;font-weight:bold}.line{border-top:1px solid #e7eeea;margin-top:14px;padding-top:13px}.gold{background:#fff0cf;color:#845118}#overlay{position:fixed;inset:0;background:#092b3099;display:flex;align-items:flex-end;justify-content:center;z-index:5}#overlay[hidden],[hidden]{display:none!important}.sheet{width:100%;max-width:680px;max-height:92vh;overflow:auto;margin:0;border-radius:25px 25px 0 0;padding-bottom:32px}.sheet h2{margin:6px 0}.sheet .row{align-items:center}.sheet .sticky{position:sticky;bottom:-32px;padding:12px 0 22px;background:white}.key{font-size:12px;color:#617776;display:block;margin:14px 0 3px}.snippet{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#toast{position:fixed;bottom:95px;left:5%;width:90%;text-align:center;z-index:8;background:#183933;color:white;border-radius:14px;padding:15px}progress{width:100%;accent-color:#1f806d}button svg{pointer-events:none}
 body{background:linear-gradient(#e6f4ed,#f6f7f4 360px) fixed}
@@ -30,8 +30,31 @@ article{box-shadow:0 5px 18px #123d3908}article h3{font-size:17px}article .row b
 .sheet label.row input{margin:2px 4px 0 0}
 .external{margin-top:10px;min-height:44px;background:#13594e;color:white}
 .moreResults{background:#e9e5ff;color:#452b97;border:1px solid #c7bdf8;min-height:50px;justify-content:center}
-.browserAlt{justify-content:center;color:#155d55;font-size:13px}</style>
-<header><svg width="38" height="38" viewBox="0 0 96 96"><rect width="96" height="96" rx="29" fill="#103f40"/><path fill="#bafa82" d="M20 76L37 37 76 20 59 59Z"/><circle cx="48" cy="48" r="8" fill="#103f40"/></svg>Lacak Formasi<button class="right soft" style="font-size:12px" onclick="sync()" id="sync"></button></header>
+.browserAlt{justify-content:center;color:#155d55;font-size:13px}header{font-size:clamp(15px,4.5vw,19px);letter-spacing:-.65px;gap:7px}
+#sync{padding:11px 9px}
+@media(max-width:350px){#sync svg{display:none}}
+.sheet.vacancy{padding:0 16px 24px;border-radius:17px 17px 0 0;color:#233042;max-height:88vh}
+.vacancy .topbar{background:white;position:sticky;top:0;z-index:2;margin:0 -16px 16px;padding:6px 12px;border-bottom:1px solid #e9edf1}
+.vacancy .topbar button{padding:8px;color:#435269}
+.vacancy .profile{border:1px solid #e0e6ee;border-radius:16px;overflow:hidden}
+.profile>section{padding:16px;border-bottom:1px solid #edf0f4}
+.profile .heading{display:flex;gap:13px;align-items:flex-start}
+.profile .brand{box-shadow:0 2px 5px #18273724;outline:1px solid #e6e9ef;border-radius:10px}
+.profile h3{font-size:16px;line-height:1.35;margin:0;font-weight:800}
+.profile p{color:#43526a;margin:5px 0;font-size:14px}
+.profile .tag{font-size:10px;letter-spacing:0;color:#106e97;background:#e7f6fc;padding:3px 6px}
+.profile .pink{background:#fce8f0;color:#b11f58}
+.profile .register{background:#087daf;color:white;border-radius:9px;margin:10px 0 16px;padding:9px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px}
+.fact{display:flex;gap:8px;align-items:start;font-size:14px;line-height:1.45}
+.fact>svg{color:#148ec0;background:#e9f7fd;border-radius:8px;padding:5px}
+.profile .caption{display:block;font-size:10px;color:#596c84;font-weight:750;letter-spacing:.4px;text-transform:uppercase;margin-bottom:4px}
+.profile .caption svg{color:#1688bc;margin-right:6px}
+.profile .fact b{font-weight:800}.profile .lineValue{display:block}
+.vacancy .source{font-size:12px;text-align:center;margin:12px auto}
+@media(max-width:360px){.fact>svg{display:none}.profile>section{padding:12px}.profile .heading{gap:9px}.profile h3{font-size:14px}}
+</style>
+<header><svg width="38" height="38" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#0b3341"/><path fill="#53dece" d="M70 25A32 32 0 1 0 79 56L68 56A21 21 0 1 1 62 33Z"/><path fill="#f6d37a" d="M32 46L39 39L48 48L72 24L79 31L48 62Z"/></svg>CASN 2026 Tracker<button class="right soft" style="font-size:12px" onclick="sync()" id="sync"></button></header>
 <main></main><nav></nav><div id=overlay hidden onclick="if(event.target===this)hide()"><section class=sheet></section></div><div id=toast hidden></div><input id=file type=file hidden onchange="importFile(this)">
 <script>
 const $=s=>document.querySelector(s), el=s=>document.getElementById(s);
@@ -49,8 +72,8 @@ function docs(r){
  return [...new Map(list.map(d=>[d.nama,d])).values()];
 }
 function tell(s){clearTimeout(timer);el('toast').textContent=s;el('toast').hidden=false;timer=setTimeout(()=>el('toast').hidden=true,3700)}
-function modal(s){$('.sheet').innerHTML='<div class=row><b>Lacak Formasi</b><button class="right soft" onclick="hide()">'+icon(7)+'</button></div>'+s;el('overlay').hidden=false;$('.sheet').scrollTop=0;document.body.style.overflow='hidden'}
-function hide(){pickKey="";el('overlay').hidden=true;document.body.style.overflow=''}
+function modal(s){$('.sheet').innerHTML='<div class=row><b>CASN 2026 Tracker</b><button class="right soft" onclick="hide()">'+icon(7)+'</button></div>'+s;el('overlay').hidden=false;$('.sheet').scrollTop=0;document.body.style.overflow='hidden'}
+function hide(){if($('.sheet').classList.contains('vacancy')){$('.sheet').classList.remove('vacancy');if(!demo&&location.hostname==='local.invalid')location.href='https://local.invalid/cancel'}pickKey="";el('overlay').hidden=true;document.body.style.overflow=''}
 function back(){if(!el('overlay').hidden){if(pickKey)showFields();else hide();return true}if(page){go(0);return true}if(selected){home();return true}return false}
 function sync(){modal('<h2>Perbarui formasi</h2><p>Buka halaman SSCASN, pilih seleksi dan tunggu hasil tampil. Tekan <b>Ambil data</b> untuk membaca semua seleksi yang tersimpan di halaman itu. Periksa tanggal data karena sebagian bisa berasal dari kunjungan sebelumnya.</p><button class="primary wide" onclick="hide();location.href=\'https://local.invalid/sync\'">Buka SSCASN '+icon(6)+'</button><p>Hanya data formasi publik yang disalin. Tidak perlu masuk akun. Jika akses dibatasi, impor berkas JSON dari respons API formasi BKN.</p><button class="wide soft" onclick="el(\'file\').click()">Impor JSON</button><p>Data baru mengganti katalog lokal. Favorit tetap tersimpan.</p><button class=plain onclick="sample()">Lihat simulasi</button>'+(demo?'<button class=plain onclick="restore()">Keluar simulasi</button>':''))}
 const request=indexedDB.open('lacak',1);
@@ -101,13 +124,13 @@ function go(p){
  $('nav').innerHTML=['Jelajah','Favorit & Berkas'].map((n,i)=>'<button class="'+(i===p?'on':'')+'" onclick="go('+i+')">'+icon(i)+n+'</button>').join('');
  const intro=demo?'<button class="gold wide" onclick="restore()">Simulasi · Data fiktif × Keluar</button>':'';
  const status=date?'<p class=muted>'+source+' · '+(source==='SSCASN'?'Data terlama':'Diimpor')+' '+new Date(date).toLocaleString('id-ID')+'</p>':'';
- const footer='<p class="line muted">Aplikasi independen. Cocokkan persyaratan dengan pengumuman resmi instansi dan SSCASN.</p>';
+
  if(!page&&!selected){
- $('main').innerHTML=intro+'<div class=hero>'+art+'<small>JELAJAH ASN</small><h1>Pilih seleksi<br>kamu</h1>'+(rows.length?'<button class=accent onclick="choose(-1)">Semua seleksi '+icon(6,17)+'</button>':'<button class=accent onclick="sync()">Ambil seleksi '+icon(6,17)+'</button>')+'</div>'+status+
- (rows.length?'<h2>'+groups.length+' pilihan seleksi</h2>'+groups.map((g,i)=>'<button class="event wide" onclick="choose('+i+')"><span class="brand hue'+i%4+'">'+icon([8,2,1,5][i%4],24)+'</span><span>'+esc(g.name)+'<small>'+fmt(g.items.length)+' formasi · '+fmt(g.org.size)+' instansi</small></span><span class=right>'+icon(6,18)+'</span></button>').join(''):'<article><h3>Belum ada seleksi tersimpan</h3><p>Buka SSCASN dan muat setiap seleksi yang kamu inginkan. Tekan Ambil data setelah hasil tampil. Pilihan seleksi akan muncul di sini.</p></article><button class="wide soft" onclick="sample()">Coba dengan data simulasi '+icon(6,16)+'</button>')+footer;
+ $('main').innerHTML=intro+'<div class=hero>'+art+'<small>CASN 2026 TRACKER</small><h1>Pilih seleksi<br>kamu</h1>'+(rows.length?'<button class=accent onclick="choose(-1)">Semua seleksi '+icon(6,17)+'</button>':'<button class=accent onclick="sync()">Ambil seleksi '+icon(6,17)+'</button>')+'</div>'+status+
+ (rows.length?'<h2>'+groups.length+' pilihan seleksi</h2>'+groups.map((g,i)=>'<button class="event wide" onclick="choose('+i+')"><span class="brand hue'+i%4+'">'+icon([8,2,1,5][i%4],24)+'</span><span>'+esc(g.name)+'<small>'+fmt(g.items.length)+' formasi · '+fmt(g.org.size)+' instansi</small></span><span class=right>'+icon(6,18)+'</span></button>').join(''):'<article><h3>Belum ada seleksi tersimpan</h3><p>Buka SSCASN dan muat setiap seleksi yang kamu inginkan. Tekan Ambil data setelah hasil tampil. Pilihan seleksi akan muncul di sini.</p></article><button class="wide soft" onclick="sample()">Coba dengan data simulasi '+icon(6,16)+'</button>');
  return
  }
- $('main').innerHTML=intro+(page?'<div class=hero>'+art+'<small>KOLEKSI SAYA</small><h1>Favorit<br>& Berkas</h1><span>'+saved().length+' tersimpan</span></div>':'<button class="wide event current" onclick="home()"><span><small>SELEKSI AKTIF</small>'+esc(selected.name)+'</span><span class=right>Ganti</span></button><div class=row><input type=search id=q placeholder="Cari formasi…" value="'+esc(query)+'" oninput="query=this.value;limit=20;render()"><button class=primary onclick="filterBox()">'+icon(4)+' Filter</button></div><div id=chips></div>')+'<div id=list></div>'+footer;
+ $('main').innerHTML=intro+(page?'<div class=hero>'+art+'<small>KOLEKSI SAYA</small><h1>Favorit<br>& Berkas</h1><span>'+saved().length+' tersimpan</span></div>':'<button class="wide event current" onclick="home()"><span><small>SELEKSI AKTIF</small>'+esc(selected.name)+'</span><span class=right>Ganti</span></button><div class=row><input type=search id=q placeholder="Cari formasi…" value="'+esc(query)+'" oninput="query=this.value;limit=20;render()"><button class=primary onclick="filterBox()">'+icon(4)+' Filter</button></div><div id=chips></div>')+'<div id=list></div>';
  render()
 }
 function degree(m){
@@ -265,9 +288,37 @@ function lookupLink(r){
  for(const k of ['event_id','nama_event','instansi','jenis_pengadaan','nama_jabatan','lokasi_formasi','jenis_formasi'])data[k]=String(r[k]??'');
  return 'https://local.invalid/lookup?data='+encodeURIComponent(JSON.stringify(data))
 }
+paths.push('M3 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2 M9.5 11a4 4 0 1 1 0-8 4 4 0 1 1 0 8 M16 4q6 4 0 8 M18 15q4 1 4 6','M3 7H21V21H3Z M8 7V3H16V7 M8 7V21 M16 7V21','M3 5H21V21H3Z M7 3V7 M17 3V7 M3 10H21 M8 15H10 M14 15H16','M2 5H22V19H2Z M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M5 12H6 M18 12H19');
+function vacancy(i,fromDetail){
+ const r=visible[i],d=docs(r);
+ if(officialLink(r)){location.href=officialLink(r);return}
+ const fact=(n,k,v)=>'<div class=fact>'+icon(n,26)+'<div><span class=caption>'+k+'</span><b>'+v+'</b></div></div>';
+ const block=(n,k,v)=>v?'<section><span class=caption>'+icon(n,16)+k+'</span><p>'+esc(String(v).replace(/<[^>]*>/g,' '))+'</p></section>':'';
+ const salary=range(money(r.penghasilan_min),money(r.penghasilan_max),x=>'Rp '+fmt(x)).replace(' – ','<br>– ');
+ const low=money(r.usia_min),high=money(r.usia_max);
+ const age=range(low,high,String)+(low||high?' tahun':'');
+ const register=!demo&&/casn nasional/i.test(r.nama_event)?'<button class="wide primary register" onclick="location.href=\'https://daftar-sscasn.bkn.go.id/login\'">↗ Daftar Sekarang</button>':'<div style="height:14px"></div>';
+ modal('');
+ const sheet=$('.sheet');
+ sheet.classList.add('vacancy');
+ sheet.innerHTML='<div class="row topbar"><button class=plain onclick="hide();'+(fromDetail?'detail('+i+')':'')+'">‹ &nbsp; Kembali</button><button aria-label="Tutup" class="right plain" onclick="hide()">'+icon(7)+'</button></div>'+
+ '<div class=profile><section><div class=heading>'+brand(r.instansi)+'<div><h3>'+esc(r.nama_jabatan)+'</h3><p>'+esc(r.instansi)+'</p><span class=tag>'+esc(r.nama_event||'Seleksi')+'</span><span class="tag pink">'+esc(r.jenis_pengadaan)+'</span></div></div>'+register+
+ '<div class=facts>'+fact(9,'Kebutuhan',r.jumlah!=null?esc(r.jumlah)+' orang':'–')+fact(10,'Jenis formasi',esc(r.jenis_formasi||'–'))+fact(11,'Rentang usia',age)+fact(12,'Estimasi gaji',salary)+'</div></section>'+
+ block(5,'Lokasi penempatan',r.lokasi_formasi)+block(8,'Kualifikasi pendidikan',r.nama_pendidikan)+block(2,'Uraian kerja',r.jobdesc)+
+ (d.length?'<section><span class=caption>Persyaratan administrasi</span>'+d.map(x=>'<div class=line>'+esc(String(x.nama).replace(/<[^>]*>/g,' '))+badge(x)+'</div>').join('')+'</section>':'')+'</div>'+
+ '<p class=source id=lookupState>'+(demo?'Simulasi · Data fiktif':esc(source)+' · Data tersimpan'+(date?' · '+new Date(date).toLocaleDateString('id-ID'):'')+'<br>Memeriksa halaman SSCASN…')+'</p>'+
+ '<button class="wide soft" onclick="hide();detail('+i+')">Favorit &amp; berkas</button>'+
+ (demo?'':'<button class="wide plain browserAlt" onclick="location.href=portalLink(visible['+i+'])">Buka daftar di browser ↗</button>');
+ sheet.scrollTop=0;
+ if(!demo&&location.hostname==="local.invalid")location.href=lookupLink(r)
+}
+function lookupFallback(){
+ const note=el('lookupState');
+ if(note)note.innerHTML='Data tersimpan · Detail resmi belum dapat dicocokkan.<br><button class="wide soft" onclick="location.href=\'https://local.invalid/manual\'">Pilih manual di SSCASN</button>'
+}
 function browserButton(r,i,detailView=false){
  const direct=officialLink(r);
- return '<button class="wide primary external" onclick="event.stopPropagation();location.href=lookupLink(visible['+i+'])">'+(direct?'Buka formasi di browser ↗':'Cari di SSCASN')+'</button>'+(detailView&&!direct?'<button class="wide plain browserAlt" onclick="location.href=portalLink(visible['+i+'])">Buka daftar di browser ↗</button>':'')
+ return '<button class="wide primary external" onclick="event.stopPropagation();vacancy('+i+','+detailView+')">'+(direct?'Buka formasi di browser ↗':'Cari di SSCASN')+'</button>'+(detailView&&!direct?'<button class="wide plain browserAlt" onclick="location.href=portalLink(visible['+i+'])">Buka daftar di browser ↗</button>':'')
 }
 function detail(i){
  let r=visible[i],d=docs(r);

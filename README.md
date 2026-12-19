@@ -1,4 +1,4 @@
-# Lacak Formasi
+# CASN 2026 Tracker
 
 Aplikasi Android independen untuk menelusuri formasi yang dimuat oleh [SSCASN](https://sscasn.bkn.go.id/daftar-formasi/). Gunakan Android 8 atau lebih baru dengan Android System WebView terkini.
 
@@ -38,3 +38,7 @@ Tombol browser membuka tautan formasi HTTPS dari domain BKN jika disertakan. Jik
 ## Versi 1.4.0
 
 Tombol hijau Cari di SSCASN membuka halaman resmi di WebView dan mencoba memilih seleksi, instansi atau jenis pengadaan, jabatan, lokasi dan jenis formasi. Detail dibuka jika ada satu kartu yang cocok. Jika pencarian gagal atau ambigu, pilih hasil secara manual. Di detail lokal pilih Buka daftar di browser untuk memakai browser luar. Tautan khusus resmi jika tersedia tetap dibuka langsung. Tombol ungu muda Tampilkan lagi menambah 20 hasil. Pengujian pencarian menggunakan halaman simulasi, perubahan situs dapat memengaruhi pencocokan.
+
+## Versi 1.5.0
+
+CASN 2026 Tracker memakai nama dan ikon baru dengan ID aplikasi yang sama. Cari di SSCASN menampilkan detail katalog lokal seketika saat tautan khusus tidak tersedia. Aplikasi mencoba memuat detail resmi di latar belakang. Jika tidak ada satu hasil cocok, pengguna tetap dapat membaca data lokal atau memilih manual. Daftar Sekarang untuk CASN Nasional membuka halaman masuk resmi, tanpa mengirim pendaftaran.
