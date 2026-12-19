@@ -1,7 +1,7 @@
-name: Publish CASN 2026 Tracker 2.1.0
+name: Publish CASN 2026 Tracker 2.1.1
 on:
   push:
-    branches: ['release/v2.1.0']
+    branches: ['release/v2.1.1']
 permissions:
   contents: write
 jobs:
@@ -19,5 +19,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v2.1.0 CASN2026Tracker.apk --target "$GITHUB_SHA" --title "CASN 2026 Tracker 2.1.0" --notes "Versi uji Android 8+ dengan tanda tangan debug. Progres sinkronisasi dan waktu data dalam banner, navigasi halaman ringkas, serta penghapusan menu impor dan simulasi."
-          gh release view v2.1.0 --json assets --jq '.assets[].name' | grep -Fx CASN2026Tracker.apk
+          gh release create v2.1.1 CASN2026Tracker.apk --target "$GITHUB_SHA" --title "CASN 2026 Tracker 2.1.1" --notes "Versi uji Android 8+ dengan tanda tangan debug. Ilustrasi Monas di atas panel progres. Posisi navigasi tetap saat pindah halaman. Ketik nomor halaman dan tekan Enter untuk lompat tanpa tombol panah tambahan."
+          gh release view v2.1.1 --json assets --jq '.assets[].name' | grep -Fx CASN2026Tracker.apk

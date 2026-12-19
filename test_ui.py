@@ -209,8 +209,18 @@ with sync_playwright() as p:
  t.set_viewport_size({'width':320,'height':680})
  assert t.locator('.pager').count()==2
  assert t.evaluate("document.body.scrollWidth<=innerWidth")
+ t.evaluate('scrollTo(0,0)')
+ t.locator('.pager [aria-label="Halaman 2"]').first.click()
+ assert t.evaluate('currentPage===2 && scrollY===0')
+ t.evaluate('scrollTo(0,document.body.scrollHeight)')
+ y=t.locator('.pages').last.bounding_box()['y']
+ t.locator('.pager [aria-label="Selanjutnya"]').last.click()
+ assert t.evaluate('currentPage')==3 and abs(t.locator('.pages').last.bounding_box()['y']-y)<2
+ t.evaluate('scrollTo(0,35)')
  t.locator('.jump input').first.fill('46')
- t.locator('.jump button').first.click()
+ assert t.locator('.jump button').count()==0
+ t.locator('.jump input').first.press('Enter')
+ assert t.evaluate('scrollY')==35
  assert t.locator('article').count()==7
  assert t.locator('article h3').first.inner_text()=='Tes 900'
  t.evaluate("filterBox()")
@@ -228,6 +238,7 @@ with sync_playwright() as p:
  t.evaluate("""load({date:Date.now(),source:'SSCASN',data:['Seleksi CASN Nasional 2026','Seleksi Sekolah Kedinasan 2026','Seleksi PPPK Tenaga Kesehatan dan Guru 2026'].map((nama_event,i)=>({nama_event,instansi:'Instansi',nama_jabatan:'Analis',event_id:i}))});beginRefresh();syncProgress(1,3,0,0)""")
  for w,h in [(390,840),(360,720),(320,640)]:
   t.set_viewport_size({'width':w,'height':h})
+  assert t.evaluate("document.querySelector('.art').getBoundingClientRect().bottom < document.querySelector('.landing .syncInfo').getBoundingClientRect().top")
   assert t.evaluate("document.body.scrollHeight<=innerHeight && document.querySelector('.landing~.event:last-child').getBoundingClientRect().bottom<=document.querySelector('nav').getBoundingClientRect().top")
  t.evaluate('sync()')
  assert t.locator('#retry').is_hidden()
