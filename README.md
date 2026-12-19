@@ -24,3 +24,7 @@ Jalankan `python test_ui.py` setelah menginstal Playwright Python dan Chromium. 
 ## Versi 1.1.0
 
 Pilih seleksi dari katalog lokal atau buka semua seleksi. Pada filter pilih jenjang terlebih dahulu, kemudian jurusan. Setiap daftar dapat digulir atau dicari dengan mengetik. Kartu hasil menampilkan pendidikan untuk jenjang yang dipilih. Buka detail untuk melihat kualifikasi lengkap. Favorit dan progres dokumen tersedia dalam satu tab. [Logo](LOGOS.md) dibundel dari SSCASN. Instansi tanpa logo yang cocok memakai inisial.
+
+## Versi 1.2.0
+
+Kartu dan detail menyorot rentang penghasilan, usia dan kuota. Dokumen memiliki penanda Wajib, Opsional atau Cek pengumuman. Filter jenjang mengikuti tingkat pendidikan. Gaji tertinggi memakai maksimum dan gaji terendah memakai minimum. Jika hanya satu nilai tersedia, aplikasi menggunakan nilai itu. Data tanpa penghasilan muncul terakhir.

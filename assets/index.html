@@ -17,6 +17,17 @@ body{background:linear-gradient(#e6f4ed,#f6f7f4 360px) fixed}
 article{box-shadow:0 5px 18px #123d3908}article h3{font-size:17px}article .row b{font-size:13px}.tag{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:355px){body{padding-inline:12px}header{font-size:16px}header button{padding:10px}h1{font-size:23px}.sheet{padding:13px}.art{width:42%}.hero{padding-left:16px}}
 @media(max-height:450px){.sheet:has(#choices)>h2,.sheet:has(#choices)>.row,.sheet:has(.fields)>h2{display:none}.sheet:has(#choices){padding-top:4px}}
+.stats{display:grid;grid-template-columns:1.15fr 1fr;gap:7px;margin:14px 0}
+.stats>div{border-radius:13px;padding:10px 12px;min-width:0}
+.stats small{display:block;font-size:11px;letter-spacing:.3px;font-weight:600;margin-bottom:2px}
+.stats strong{display:block;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+.stats .pay{grid-column:1/-1;background:linear-gradient(110deg,#d9f4e8,#ebf9dd);color:#105448}
+.pay strong{font-size:clamp(14px,4vw,17px);letter-spacing:-.3px}
+.age{background:#eeeaff;color:#503d88}.quota{background:#fff1d1;color:#794709}
+.badge{width:fit-content;border-radius:8px;font-size:12px;font-weight:750;padding:3px 10px;margin-top:5px}
+.must{background:#ffe1de;color:#a12121}.optional{background:#dff1ff;color:#194f85}.unknown{background:#fff1cd;color:#774a00}
+.sheet label.row{padding:12px 0;border-bottom:1px solid #e8efec;margin:0;align-items:flex-start}
+.sheet label.row input{margin:2px 4px 0 0}
 </style>
 <header><svg width="38" height="38" viewBox="0 0 96 96"><rect width="96" height="96" rx="29" fill="#103f40"/><path fill="#bafa82" d="M20 76L37 37 76 20 59 59Z"/><circle cx="48" cy="48" r="8" fill="#103f40"/></svg>Lacak Formasi<button class="right soft" style="font-size:12px" onclick="sync()" id="sync"></button></header>
 <main></main><nav></nav><div id=overlay hidden onclick="if(event.target===this)hide()"><section class=sheet></section></div><div id=toast hidden></div><input id=file type=file hidden onchange="importFile(this)">
@@ -58,7 +69,7 @@ function save(data,source,date){
 }
 function receive(){try{const sets=JSON.parse(window.buffer);window.buffer='';save(sets.flatMap(s=>s.data),'SSCASN',Math.min(...sets.map(s=>s.fetchedAt||0)))}catch{tell('Format data SSCASN belum dikenali')}}
 async function importFile(t){if(!t.files.length)return;try{let o=JSON.parse(await t.files[0].text());save(o.data||o,'Impor JSON',Date.now())}catch{tell('JSON tidak sesuai format daftar formasi')}finally{t.value=''}}
-function sample(){load({source:'Simulasi',data:['Analis Kebijakan','Pranata Komputer','Arsiparis'].map((nama_jabatan,i)=>({nama_jabatan,instansi:['Dinas Contoh','Badan Contoh','Dinas Contoh'][i],lokasi_formasi:['Bandung','Jakarta','Bogor'][i],nama_pendidikan:['S-1 Administrasi Publik | S-1 Hukum','S-1 Informatika / S-1 Sistem Informasi','D-III Kearsipan | D-III Administrasi | S-1 Sejarah'][i],jumlah:[4,8,2][i],jenis_formasi:'Umum',jenis_pengadaan:'CPNS',nama_event:i===0?'Seleksi PPPK':'Seleksi CPNS',persyaratan:[{nama:'Ijazah',mandatory:1},{nama:'Transkrip nilai',mandatory:1}]}))})}
+function sample(){load({source:'Simulasi',data:['Analis Kebijakan','Pranata Komputer','Arsiparis'].map((nama_jabatan,i)=>({nama_jabatan,instansi:['Dinas Contoh','Badan Contoh','Dinas Contoh'][i],lokasi_formasi:['Bandung','Jakarta','Bogor'][i],nama_pendidikan:['S-1 Administrasi Publik | S-1 Hukum','S-1 Informatika / S-1 Sistem Informasi','D-III Kearsipan | D-III Administrasi | S-1 Sejarah'][i],jumlah:[4,8,2][i],usia_min:18,usia_max:35,penghasilan_min:[3500000,5500000,4200000][i],penghasilan_max:[6400000,8100000,6700000][i],jenis_formasi:'Umum',jenis_pengadaan:'CPNS',nama_event:i===0?'Seleksi PPPK':'Seleksi CPNS',persyaratan:[{nama:'Ijazah',mandatory:1},{nama:'Transkrip nilai',mandatory:1}]}))})}
 el('sync').innerHTML=icon(3,16)+' Sinkron';
 function majors(s){let a=[],k=0,t='';for(let c of String(s||'')){if(c==='(')k++;if(c===')')k=Math.max(0,k-1);if(!k&&'/|'.includes(c)){a.push(t.trim());t=''}else t+=c}return [...a,t.trim()].filter(Boolean)}
 const logoNames=["Dalam Negeri", "Keuangan", "Pertahanan", "Kepegawaian Negara", "Siber dan Sandi", "Koperasi", "Pendayagunaan Aparatur", "Komunikasi dan Digital", "Sekretariat Negara", "Kementerian Sosial", "Badan Pengawasan Keuangan dan Pembangunan", "Badan Pemeriksa Keuangan", "Badan Gizi Nasional", "Badan Intelijen Negara", "Badan Pusat Statistik", "Badan Siber dan Sandi Negara", "Kejaksaan Republik Indonesia", "Kementerian Agama", "Kementerian Hak Asasi Manusia", "Kementerian Hukum", "Kementerian Imigrasi dan Pemasyarakatan", "Kementerian Kehutanan", "Kementerian Kelautan dan Perikanan", "Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional", "Kementerian Kesehatan", "Kementerian Keuangan", "Kementerian Koperasi", "Kementerian Luar Negeri", "Kementerian Pemuda dan Olahraga", "Kementerian Pendidikan Dasar dan Menengah", "Kementerian Pendidikan Tinggi, Sains, dan Teknologi", "Kementerian Pertanian", "Kepolisian Negara", "Mahkamah Agung RI"];
@@ -109,14 +120,43 @@ function degree(m){
 const eduCache=new Map();
 function edu(r){let k=r.nama_pendidikan;if(!eduCache.has(k))eduCache.set(k,majors(k).map(degree));return eduCache.get(k)}
 const fields={level:'Jenjang',major:'Jurusan',instansi:'Instansi',lokasi_formasi:'Penempatan',jenis_pengadaan:'Pengadaan',jenis_formasi:'Jenis formasi',doc:'Dokumen',min:'Minimal kuota',sort:'Urutkan'};
+const levels=['SD','SMP','SLTP','SMA','SMK','MA','SLTA','SMA SEDERAJAT','D-I','D-II','D-III','D-IV','S-1','PROFESI','S-2','SPESIALIS','S-3','Lainnya'];
+function money(value){
+ const text=String(value??'').trim().replace(/^rp\.?\s*/i,'').replace(/\s/g,'');
+ const n=Number(/^\d{1,3}(?:[.,]\d{3})+(?:,00)?$/.test(text)?text.replace(/,00$/,'').replace(/[.,]/g,''):text.replace(/,00$/,''));
+ return Number.isFinite(n)&&n>0?n:null
+}
+function sortResults(data,mode){
+ if(mode.startsWith('Gaji')){
+  const high=mode==='Gaji tertinggi';
+  const byPay=data.map(r=>({r,pay:money(high?r.penghasilan_max:r.penghasilan_min)??money(high?r.penghasilan_min:r.penghasilan_max)}));
+  return byPay.sort((a,b)=>a.pay===b.pay?0:a.pay===null?1:b.pay===null?-1:(high?-1:1)*(a.pay-b.pay)).map(x=>x.r)
+ }
+ return data.sort((a,b)=>mode==='Jabatan A–Z'?a.nama_jabatan.localeCompare(b.nama_jabatan):(mode==='Kuota terkecil'?1:-1)*(a.jumlah-b.jumlah))
+}
+function range(lo,hi,format){
+ if(lo&&hi)return lo===hi?format(lo):format(lo)+' – '+format(hi);
+ return lo?'Min. '+format(lo):hi?'Maks. '+format(hi):'Belum tercantum'
+}
+function stats(r){
+ const lo=money(r.penghasilan_min),hi=money(r.penghasilan_max),min=money(r.usia_min),max=money(r.usia_max);
+ const salary=range(lo,hi,x=>'Rp'+fmt(x)),age=range(min,max,String)+(min||max?' tahun':'');
+ return '<div class=stats><div class=pay><small>Penghasilan</small><strong>'+salary+'</strong></div><div class=age><small>Usia</small><strong>'+age+'</strong></div><div class=quota><small>Kuota</small><strong>'+esc(r.jumlah??'–')+' posisi</strong></div></div>'
+}
+function badge(x){
+ const label=String(x.wajib_label||'').replace(/<[^>]*>/g,' ').trim();
+ let status=/^(tidak wajib|opsional)/i.test(label)?'Opsional':/^wajib\b/i.test(label)?'Wajib':['1','true'].includes(String(x.mandatory))?'Wajib':['0','false'].includes(String(x.mandatory))?'Opsional':'Cek pengumuman';
+ return '<div class="badge '+(status==='Wajib'?'must':status==='Opsional'?'optional':'unknown')+'">'+status+'</div>'+(label&&![status.toLowerCase(),'tidak wajib'].includes(label.toLowerCase())?'<p>'+esc(label)+'</p>':'')
+}
 function values(k){
- if(k==='sort')return ['Kuota terbesar','Kuota terkecil','Jabatan A–Z'];
+ if(k==='sort')return ['Gaji tertinggi','Gaji terendah','Kuota terbesar','Kuota terkecil','Jabatan A–Z'];
  let set=new Set();
  for(let r of pool){
   if(k==='level'||k==='major'){for(const [l,m] of edu(r))if(k==='level')set.add(l);else if(l===draft.level)set.add(m)}
   else if(k==='doc'){for(const d of docs(r))set.add(String(d.nama).replace(/<[^>]*>/g,''))}
   else {let v=k==='min'?r.jumlah:r[k];if(v!=null&&String(v).trim())set.add(String(v))}
  }
+ if(k==="level")return levels.filter(l=>set.has(l));
  return [...set].sort(new Intl.Collator('id',{numeric:true}).compare)
 }
 function filterBox(){draft={...filters};offset=0;showFields()}
@@ -168,11 +208,11 @@ let visible=[];
 function render(){
  if(el('chips'))el('chips').innerHTML=Object.entries(filters).map(([k,v])=>'<button class=tag onclick="removeFilter(\''+k+'\')">'+esc(v)+' ×</button>').join('');
  visible=page?saved():pool.filter(match);
- if(!page&&filters.sort)visible.sort((a,b)=>filters.sort==="Jabatan A–Z"?a.nama_jabatan.localeCompare(b.nama_jabatan):(filters.sort==="Kuota terkecil"?1:-1)*(a.jumlah-b.jumlah));
+ if(!page&&filters.sort)visible=sortResults(visible,filters.sort);
 
- el('list').innerHTML=(!page?'<h2>'+fmt(visible.length)+' hasil</h2>':'')+(!visible.length?'<article>'+(page?'Simpan formasi dengan ikon penanda di Jelajah untuk melihat favorit dan menyiapkan berkas.':'Hasil tidak ditemukan. Coba kurangi filter atau ubah kata kunci.')+'</article>':'')+visible.slice(0,limit).map((r,i)=>{
+ el('list').innerHTML=(!page?'<h2>'+fmt(visible.length)+' hasil</h2>'+(filters.sort?.startsWith('Gaji')?'<p>Diurutkan dari gaji '+(filters.sort==='Gaji tertinggi'?'maksimum tertinggi':'minimum terendah')+'. Jika hanya satu angka tersedia, angka itu digunakan.</p>':''):'')+(!visible.length?'<article>'+(page?'Simpan formasi dengan ikon penanda di Jelajah untuk melihat favorit dan menyiapkan berkas.':'Hasil tidak ditemukan. Coba kurangi filter atau ubah kata kunci.')+'</article>':'')+visible.slice(0,limit).map((r,i)=>{
  const d=docs(r), count=d.filter(x=>checks[key(r,x)]).length;
- return '<article onclick="detail('+i+')"><div class=row><span class=tag>'+esc(r.jenis_pengadaan||'ASN')+'</span><span class=muted>'+esc(r.jenis_formasi)+'</span><button class="plain right" aria-label="Favorit" onclick="event.stopPropagation();star('+i+')">'+icon(1,22,!!fav[r._id])+'</button></div>'+((page||!selected.id)&&r.nama_event?'<small class=muted>'+esc(r.nama_event)+'</small>':'')+'<h3>'+esc(r.nama_jabatan)+'</h3><div class=row>'+brand(r.instansi)+'<b>'+esc(r.instansi)+'</b></div><p>'+icon(5,15)+' '+esc(r.lokasi_formasi||'Lokasi belum tersedia')+'</p><p class=snippet>'+icon(8,16)+' '+esc(!page&&filters.level?majors(r.nama_pendidikan).filter(m=>degree(m)[0]===filters.level).join(' · '):r.nama_pendidikan||'Cek kualifikasi di instansi')+'</p>'+(page===1?'<progress value="'+count+'" max="'+(d.length||1)+'"></progress><p>'+count+' dari '+d.length+' berkas siap</p>':'')+'<div class="row line"><b>'+esc(r.jumlah??'–')+' kuota</b><span class=right>'+d.length+' berkas '+icon(6,15)+'</span></div></article>'
+ return '<article onclick="detail('+i+')"><div class=row><span class=tag>'+esc(r.jenis_pengadaan||'ASN')+'</span><span class=muted>'+esc(r.jenis_formasi)+'</span><button class="plain right" aria-label="Favorit" onclick="event.stopPropagation();star('+i+')">'+icon(1,22,!!fav[r._id])+'</button></div>'+((page||!selected.id)&&r.nama_event?'<small class=muted>'+esc(r.nama_event)+'</small>':'')+'<h3>'+esc(r.nama_jabatan)+'</h3><div class=row>'+brand(r.instansi)+'<b>'+esc(r.instansi)+'</b></div><p>'+icon(5,15)+' '+esc(r.lokasi_formasi||'Lokasi belum tersedia')+'</p><p class=snippet>'+icon(8,16)+' '+esc(!page&&filters.level?majors(r.nama_pendidikan).filter(m=>degree(m)[0]===filters.level).join(' · '):r.nama_pendidikan||'Cek kualifikasi di instansi')+'</p>'+stats(r)+(page===1?'<progress value="'+count+'" max="'+(d.length||1)+'"></progress><p>'+count+' dari '+d.length+' berkas siap</p>':'')+'<div class="row line"><b>Lihat detail</b><span class=right>'+d.length+' berkas '+icon(6,15)+'</span></div></article>'
  }).join('')+(visible.length>limit?'<button class="wide primary" onclick="limit+=20;render()">Tampilkan lagi</button>':'')
 }
 function star(i){let r=visible[i];if(fav[r._id])delete fav[r._id];else fav[r._id]=r;localStorage.fav=JSON.stringify(fav);if(page)go(1);else render()}
@@ -180,8 +220,8 @@ const key=(r,d)=>JSON.stringify([r._id,d.nama]);
 function tick(i,j,t){let r=visible[i];checks[key(r,docs(r)[j])]=t.checked;localStorage.checks=JSON.stringify(checks);if(!fav[r._id]){star(i);tell('Formasi disimpan di Favorit')}else render()}
 function detail(i){
  let r=visible[i],d=docs(r);
- modal((demo?'<span class="tag gold">Simulasi</span>':'')+'<h2>'+esc(r.nama_jabatan)+'</h2><div class=row>'+brand(r.instansi)+'<b>'+esc(r.instansi)+'</b></div><p>'+esc(r.lokasi_formasi)+'</p><button class="soft wide" onclick="star('+i+');hide()">'+icon(1,18,!!fav[r._id])+(fav[r._id]?'Hapus dari favorit':'Simpan favorit')+'</button>'+
- [['Seleksi',r.nama_event],['Pengadaan',r.jenis_pengadaan],['Jenis formasi',r.jenis_formasi],['Kuota',r.jumlah],['Pendidikan',r.nama_pendidikan],['Usia minimum',r.usia_min],['Usia maksimum',r.usia_max],['Penghasilan minimum',+r.penghasilan_min?'Rp '+fmt(r.penghasilan_min):null],['Penghasilan maksimum',+r.penghasilan_max?'Rp '+fmt(r.penghasilan_max):null],['Uraian kerja',r.jobdesc]].filter(x=>x[1]!=null&&x[1]!=='').map(([k,v])=>'<span class=key>'+k+'</span>'+esc(String(v).replace(/<[^>]*>/g,' '))).join('')+'<h3 class=line>Checklist berkas</h3><p>'+(d.length?'Centang berkas yang sudah siap. Formasi otomatis masuk Favorit.':'Data berkas belum tersedia. Periksa pengumuman instansi.')+'</p>'+d.map((x,j)=>'<label class=row><input type=checkbox '+(checks[key(r,x)]?'checked':'')+' onchange="tick('+i+','+j+',this)"><div>'+esc(String(x.nama).replace(/<[^>]*>/g,' '))+'<p>'+esc(x.wajib_label||(+x.mandatory===1?'Wajib':+x.mandatory===0?'Opsional':'Cek pengumuman'))+'</p></div></label>').join(''))
+ modal((demo?'<span class="tag gold">Simulasi</span>':'')+'<h2>'+esc(r.nama_jabatan)+'</h2><div class=row>'+brand(r.instansi)+'<b>'+esc(r.instansi)+'</b></div><p>'+esc(r.lokasi_formasi)+'</p>'+stats(r)+'<button class="soft wide" onclick="star('+i+');hide()">'+icon(1,18,!!fav[r._id])+(fav[r._id]?'Hapus dari favorit':'Simpan favorit')+'</button>'+
+ [['Seleksi',r.nama_event],['Pengadaan',r.jenis_pengadaan],['Jenis formasi',r.jenis_formasi],['Pendidikan',r.nama_pendidikan],['Uraian kerja',r.jobdesc]].filter(x=>x[1]!=null&&x[1]!=='').map(([k,v])=>'<span class=key>'+k+'</span>'+esc(String(v).replace(/<[^>]*>/g,' '))).join('')+'<h3 class=line>Checklist berkas</h3><p>'+(d.length?'Centang berkas yang sudah siap. Formasi otomatis masuk Favorit.':'Data berkas belum tersedia. Periksa pengumuman instansi.')+'</p>'+d.map((x,j)=>'<label class=row><input type=checkbox '+(checks[key(r,x)]?'checked':'')+' onchange="tick('+i+','+j+',this)"><div>'+esc(String(x.nama).replace(/<[^>]*>/g,' '))+badge(x)+'</div></label>').join(''))
 }
 go(0)
 </script></html>

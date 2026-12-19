@@ -50,3 +50,20 @@ with sync_playwright() as p:
  t.wait_for_selector('article h3')
  print(t.inner_text('main'))
  assert not errors,errors
+ t.set_viewport_size({'width':320,'height':670})
+ t.evaluate("""load({source:'Simulasi',data:['S-3','D-IV','D-III','S-1','SMA','D-I','D-II','S-2'].map((d,i)=>({nama_jabatan:'Analis '+i,instansi:'Badan Pusat Statistik',nama_event:'Uji',jumlah:5,nama_pendidikan:d+' Contoh',usia_min:18,usia_max:35,penghasilan_min:i===1?'Rp3.000.000':i===2?4000000:null,penghasilan_max:i===1?'7.500.000':i===2?8500000:null,persyaratan:[{nama:'Ijazah',mandatory:1},{nama:'Sertifikat',mandatory:0},{nama:'Lampiran',wajib_label:'Tidak wajib'}]}))});choose(0)""")
+ assert t.evaluate("values('level')")==['SMA','D-I','D-II','D-III','D-IV','S-1','S-2','S-3']
+ for mode,expected in [('Gaji tertinggi','Analis 2'),('Gaji terendah','Analis 1')]:
+  t.get_by_text('Filter',exact=True).click()
+  t.locator('#sort').click()
+  t.locator('#choices').get_by_text(mode,exact=True).click()
+  t.get_by_text('Terapkan',exact=True).click()
+  assert t.locator('article h3').first.inner_text()==expected
+  assert t.locator('article .pay').last.inner_text().endswith('Belum tercantum')
+ t.locator('article').first.click()
+ assert t.locator('.sheet .must').inner_text()=='Wajib'
+ assert t.locator('.sheet .optional').count()==2
+ assert 'Rp3.000.000 – Rp7.500.000' in t.locator('.sheet .pay').inner_text()
+ assert '18 – 35 tahun' in t.locator('.sheet .age').inner_text()
+ assert t.evaluate("document.querySelector('.sheet').scrollWidth<=innerWidth")
+ assert not errors,errors
