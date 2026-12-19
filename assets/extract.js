@@ -9,6 +9,7 @@
   for(let i=0;i<60&&!tabs().length;i++)await sleep(300);
   const ids=[...new Set(tabs().map(b=>b.dataset.tabid).filter(Boolean))];
   if(!ids.length)throw Error();
+  window.eventCount=ids.length;
   db=await new Promise((resolve,reject)=>{
    const q=indexedDB.open('portal-sscasn');
    q.onupgradeneeded=()=>q.transaction.abort();

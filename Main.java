@@ -14,7 +14,7 @@ public class Main extends Activity {
     static final String URL="https://sscasn.bkn.go.id/daftar-formasi/";
     FrameLayout root;
     WebView app, portal;
-    ValueCallback<Uri[]> upload;
+
     public void onCreate(Bundle b){
         super.onCreate(b);
         root=new FrameLayout(this);
@@ -53,14 +53,6 @@ public class Main extends Activity {
                 return true;
             }
         });
-        app.setWebChromeClient(new WebChromeClient(){
-            public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams params){
-                upload=cb;
-                Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);
-                try{startActivityForResult(i,12);}catch(Exception e){cb.onReceiveValue(null);upload=null;}
-                return true;
-            }
-        });
         app.loadUrl("https://local.invalid/index.html");
     }
     WebView web(){
@@ -70,14 +62,6 @@ public class Main extends Activity {
         v.getSettings().setAllowFileAccess(false);
         v.getSettings().setAllowContentAccess(false);
         return v;
-    }
-    public void onActivityResult(int request,int result,Intent data){
-        super.onActivityResult(request,result,data);
-        if(upload!=null){
-            Uri u=result==RESULT_OK && data!=null?data.getData():null;
-            upload.onReceiveValue(u!=null && "content".equals(u.getScheme())?new Uri[]{u}:null);
-            upload=null;
-        }
     }
     boolean loaded,foreground;
     @Override protected void onStart(){
@@ -137,17 +121,20 @@ public class Main extends Activity {
     }
     void poll(WebView v){
         if(v!=portal)return;
-        v.evaluateJavascript("window.syncState==='ready'?window.catalogParts.length:window.syncState==='failed'?-1:0",x->{
+        v.evaluateJavascript("[window.syncState,window.eventCount||0,(window.catalogParts||[]).length,window.syncState==='ready'?window.catalogParts.reduce((n,s)=>n+s.length,0):0]",x->{
             if(v!=portal)return;
             try{
-                int count=Integer.parseInt(x);
-                if(count<0)fail(v);
-                else if(count==0)app.postDelayed(()->poll(v),450);
-                else transfer(v,0,count,0);
+                JSONArray state=new JSONArray(x);
+                String stage=state.optString(0);
+                int count=state.getInt(1),done=state.getInt(2),size=state.getInt(3);
+                if("failed".equals(stage)){fail(v);return;}
+                app.evaluateJavascript("syncProgress("+done+","+count+",0,"+size+")",null);
+                if("ready".equals(stage)&&size>0&&done==count)transfer(v,0,count,0,0,size);
+                else app.postDelayed(()->poll(v),450);
             }catch(Exception e){fail(v);}
         });
     }
-    void transfer(WebView v,int index,int count,int pos){
+    void transfer(WebView v,int index,int count,int pos,int received,int size){
         if(v!=portal)return;
         int end=pos+160000;
         v.evaluateJavascript("window.catalogParts["+index+"].slice("+pos+","+end+")",x->{
@@ -158,11 +145,12 @@ public class Main extends Activity {
                 String part=(String)value;
                 boolean last=part.length()<end-pos;
                 String safe=JSONObject.quote(part).replace("\u2028","\\u2028").replace("\u2029","\\u2029");
-                app.evaluateJavascript("acceptChunk("+safe+","+last+")",ok->{
+                int progress=received+part.length();
+                app.evaluateJavascript("syncProgress(0,0,"+progress+","+size+");acceptChunk("+safe+","+last+")",ok->{
                     if(v!=portal)return;
                     if(!"true".equals(ok)){fail(v);return;}
-                    if(!last)transfer(v,index,count,end);
-                    else if(index+1<count)transfer(v,index+1,count,0);
+                    if(!last)transfer(v,index,count,end,progress,size);
+                    else if(index+1<count)transfer(v,index+1,count,0,progress,size);
                     else{dispose(v);app.evaluateJavascript("finishRefresh()",null);}
                 });
             }catch(Exception e){fail(v);}

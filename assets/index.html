@@ -86,9 +86,44 @@ button.event.current{display:grid;grid-template-columns:minmax(0,1fr) max-conten
 .pager button:first-child,.pager button:last-child{font-size:25px}
 .jump{font-size:12px;color:#446262;flex-wrap:wrap}.jump input{width:60px;text-align:center;padding:9px 3px}.jump button{padding:10px}
 .searchHint{text-align:center;font-size:12px;margin:9px 0 2px}.rawLink{display:block;text-align:center;padding:8px;font-size:12px;color:#16594e}.external{text-align:center}
-.profile .tag:empty{display:none}</style>
+.profile .tag:empty{display:none}header{height:62px}
+.landing{padding:16px 17px 12px;border-radius:21px}
+.landing .art{width:36%;max-width:160px;bottom:36px}
+.landing h1{font-size:23px;line-height:1.12;margin:6px 0 12px}
+.landing .accent{padding:9px 13px;font-size:13px}
+.syncInfo{padding:9px 12px;border-radius:12px;color:white;background:#0b393afa;font-size:12px;line-height:1.45;font-weight:550;font-variant-numeric:tabular-nums}
+.landing .syncInfo{margin-top:11px}
+.syncRow{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.syncRow b{color:#c1fc94;white-space:nowrap}
+.syncInfo .stamp{color:#c4dcd7;font-size:11px;font-weight:400}
+.syncInfo progress{display:block;margin:6px 0;height:5px;appearance:none;border:none;border-radius:7px;overflow:hidden}
+.syncInfo progress::-webkit-progress-bar{background:#426864}
+.syncInfo progress::-webkit-progress-value{background:#bafa82;border-radius:7px;transition:width .25s}
+.syncPanel{margin:14px 0;font-size:14px;padding:14px}
+.landing~h2{font-size:17px;margin:14px 0 9px}
+.landing~.event{padding:12px;gap:10px;margin:8px 0;line-height:1.35;border-radius:16px;font-size:13px}
+.landing~.event small{font-size:11px;margin-top:4px}
+.landing~.event .brand{flex-basis:36px;height:36px}
+body{padding-bottom:84px}
+.pages{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;flex-wrap:wrap}
+.pager,.jump{margin:0;gap:3px}
+.pager button{flex:none;min-width:32px;max-width:none;width:auto;height:34px;padding:0 5px;font-size:12px;border-radius:10px}
+.pager button:first-child,.pager button:last-child{font-size:20px;min-width:28px;background:transparent}
+.jump{gap:4px;font-size:12px;flex-wrap:nowrap;font-variant-numeric:tabular-nums}
+.jump input{width:48px;font-size:13px;padding:5px 2px;height:34px;border-radius:10px;appearance:textfield}
+.jump input::-webkit-inner-spin-button{appearance:none}
+.jump button{padding:0;justify-content:center;width:32px;height:34px;border-radius:10px}
+#list>h2{margin:14px 0 6px;font-size:17px}
+@media(max-width:370px){.pages{justify-content:space-between;gap:3px}.pager button:first-child,.pager button:last-child{min-width:24px}.pager button{min-width:29px;padding:0 3px}.pager{gap:2px}.jump{gap:3px}.jump input{width:42px}}
+@media(max-height:710px){
+ header{height:55px}.landing{padding:11px 14px}.landing h1{font-size:20px;margin:4px 0 8px}.landing>small{display:none}
+ .landing .syncInfo{margin-top:8px;padding:6px 10px}.landing .art{width:31%}
+ .landing~.event{padding:9px 12px;margin:6px 0}.landing~h2{margin:10px 0 6px}
+ nav{padding:5px 10px}nav button{padding:5px}body{padding-bottom:66px}
+}
+</style>
 <header><svg width="38" height="38" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#0b3341"/><path fill="#53dece" d="M70 25A32 32 0 1 0 79 56L68 56A21 21 0 1 1 62 33Z"/><path fill="#f6d37a" d="M32 46L39 39L48 48L72 24L79 31L48 62Z"/></svg>CASN 2026 Tracker<button class="right soft" style="font-size:12px" onclick="sync()" id="sync"></button></header>
-<main></main><nav></nav><div id=overlay hidden onclick="if(event.target===this)hide()"><section class=sheet></section></div><div id=toast hidden></div><input id=file type=file hidden onchange="importFile(this)">
+<main></main><nav></nav><div id=overlay hidden onclick="if(event.target===this)hide()"><section class=sheet></section></div><div id=toast hidden></div>
 <script>
 const $=s=>document.querySelector(s), el=s=>document.getElementById(s);
 const paths=['M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0','M6 4Q6 3 7 3H17Q18 3 18 4V21L12 17 6 21Z','M5 3H15L20 8V21H5Z M9 11H16M9 15H14','M3 12a9 9 0 0 1 16-5l2 2m0-6v6h-6M21 12A9 9 0 0 1 5 17L3 15m0 6v-6h6','M3 7H8M12 7H21M3 17H13M17 17H21M8 5H12V9H8ZM13 15H17V19H13Z','M12 22S4 14 4 9a8 8 0 0 1 16 0Q20 14 12 22ZM10 9a2 2 0 1 1 4 0 2 2 0 1 1-4 0','M4 12H20M13 5L20 12 13 19','M5 5L19 19M5 19L19 5','M2 9L12 4 22 9 12 14ZM6 11V17Q12 21 18 17V11M22 9V16'];
@@ -108,20 +143,35 @@ function tell(s){clearTimeout(timer);el('toast').textContent=s;el('toast').hidde
 function modal(s){el('toast').hidden=true;$('.sheet').style.removeProperty('height');$('.sheet').style.removeProperty('bottom');$('.sheet').classList.remove('pickerSheet');$('.sheet').innerHTML='<div class=row><b>CASN 2026 Tracker</b><button class="right soft" onclick="hide()">'+icon(7)+'</button></div>'+s;el('overlay').hidden=false;$('.sheet').scrollTop=0;document.body.style.overflow='hidden'}
 function hide(){if(pending&&!selected&&!page&&!demo)queueMicrotask(()=>{if(pending&&el('overlay').hidden&&!selected&&!page&&!demo)load(pending)});$('.sheet').classList.remove('vacancy','pickerSheet');pickKey="";el('overlay').hidden=true;document.body.style.overflow=''}
 function back(){if(!el('overlay').hidden){if(pickKey)showFields();else hide();return true}if(page){go(0);return true}if(selected){home();return true}return false}
-let syncing=false, refreshMessage='Menyiapkan katalog…',parts=[],batch=[],oldest=Infinity,pending=null;
-function statusText(message){
- refreshMessage=message;
- const note=el('refreshNote');if(note)note.textContent=message;
- el('sync').innerHTML=icon(3,16)+(syncing?' Sinkron…':' Sinkron')
+let syncing=false,refreshMessage='Menyiapkan katalog…',parts=[],batch=[],oldest=Infinity,pending=null,percent=null;
+function progressContent(){
+ const stamp=pending?.date||date;
+ const time=stamp?new Date(stamp).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+ return '<div class=syncRow><span>'+esc(refreshMessage)+'</span>'+(percent===null?'':'<b>'+percent+'%</b>')+'</div>'+
+ (syncing?'<progress aria-label="Progres sinkronisasi" max="100" value="'+percent+'"></progress>':'')+
+ (time?'<div class=stamp>Data terlama · '+esc(time)+'</div>':'')
+}
+function statusText(message,value=null){
+ refreshMessage=message;percent=value;
+ for(const note of document.querySelectorAll('.syncInfo'))note.innerHTML=progressContent();
+ el('sync').innerHTML=icon(3,16)+(syncing?' '+percent+'%':' Sinkron');
+ if(el('retry'))el('retry').hidden=syncing
 }
 function sync(){
- modal('<h2>Sinkronisasi otomatis</h2><p>'+esc(refreshMessage)+'</p><p>Setiap kali aplikasi dibuka, katalog diperiksa melalui halaman SSCASN. Data tersimpan tetap tersedia saat offline.</p>'+
- (!syncing?'<button class="primary wide" onclick="hide();location.href=\'https://local.invalid/sync\'">Periksa sekarang</button><button class="wide soft" onclick="el(\'file\').click()">Impor JSON</button>':'')+
- (demo?'<button class=plain onclick="restore()">Keluar simulasi</button>':'<button class=plain onclick="sample()">Lihat simulasi</button>'))
+ modal('<h2>Sinkronisasi otomatis</h2><div class="syncInfo syncPanel">'+progressContent()+'</div><button id=retry class="primary wide" '+(syncing?'hidden':'')+' onclick="hide();location.href=\'https://local.invalid/sync\'">Periksa sekarang</button>')
 }
 function beginRefresh(){
  syncing=true;parts=[];batch=[];oldest=Infinity;
- statusText('Memeriksa semua seleksi di SSCASN…')
+ statusText('Menghubungi SSCASN…',0)
+}
+function syncProgress(done,total,received,size){
+ if(!syncing)return;
+ if(size>0){
+  const next=45+Math.floor(50*received/size);
+  if(next!==percent)statusText('Menerima data formasi…',Math.min(next,95))
+ }else if(total>0){
+  statusText('Memeriksa seleksi '+Math.min(total,done+1)+' dari '+total,5+Math.floor(40*done/total))
+ }else statusText('Memeriksa semua seleksi…',5)
 }
 function refreshFailed(){
  syncing=false;parts=[];batch=[];
@@ -142,14 +192,15 @@ function acceptChunk(text,last){
 function finishRefresh(){
  try{
   if(!db||!batch.length)throw Error();
+  statusText('Menyimpan '+fmt(batch.length)+' formasi…',98);
   const o={data:batch,source:'SSCASN',date:oldest};batch=[];
   const tx=db.transaction('data','readwrite');
   tx.objectStore('data').put(o,'catalog');
   tx.onabort=refreshFailed;
   tx.oncomplete=()=>{
    syncing=false;
-   statusText('Katalog SSCASN siap · '+fmt(o.data.length)+' formasi');
-   if(demo)return;
+   pending=o;statusText('Data diterima · '+fmt(o.data.length)+' formasi',100);
+   if(demo){pending=null;return;}
    if(selected||page||!el('overlay').hidden){pending=o;return}
    load(o)
   }
@@ -166,14 +217,6 @@ function load(o){
  rows.forEach((r,i)=>{r._i=i;r._id=JSON.stringify([demo,r.event_id,r.rekrutmen_id,r.id,r.instansi,r.nama_jabatan,r.lokasi_formasi,r.jenis_formasi,r.nama_pendidikan]);r._s=norm([r.nama_jabatan,r.instansi,r.nama_pendidikan,r.lokasi_formasi].join(' '))});
  filters={};query='';eduCache.clear();groupRows();hide();go(0)
 }
-function save(data,source,date){
- data=data.filter(r=>r&&typeof r.nama_jabatan==='string'&&typeof r.instansi==='string');
- if(!data.length)throw Error();
- const o={data,source,date},tx=db.transaction('data','readwrite');
- tx.objectStore('data').put(o,'catalog');tx.oncomplete=()=>{load(o);tell(fmt(data.length)+' formasi dimuat')};tx.onabort=()=>tell('Gagal menyimpan. Cek ruang penyimpanan.')
-}
-async function importFile(t){if(!t.files.length)return;try{let o=JSON.parse(await t.files[0].text());save(o.data||o,'Impor JSON',Date.now())}catch{tell('JSON tidak sesuai format daftar formasi')}finally{t.value=''}}
-function sample(){load({source:'Simulasi',data:['Analis Kebijakan','Pranata Komputer','Arsiparis'].map((nama_jabatan,i)=>({nama_jabatan,instansi:['Dinas Contoh','Badan Contoh','Dinas Contoh'][i],lokasi_formasi:['Bandung','Jakarta','Bogor'][i],nama_pendidikan:['S-1 Administrasi Publik | S-1 Hukum','S-1 Informatika / S-1 Sistem Informasi','D-III Kearsipan | D-III Administrasi | S-1 Sejarah'][i],jumlah:[4,8,2][i],usia_min:18,usia_max:35,penghasilan_min:[3500000,5500000,4200000][i],penghasilan_max:[6400000,8100000,6700000][i],jenis_formasi:'Umum',jenis_pengadaan:'CPNS',nama_event:i===0?'Seleksi PPPK':'Seleksi CPNS',persyaratan:[{nama:'Ijazah',mandatory:1},{nama:'Transkrip nilai',mandatory:1}]}))})}
 el('sync').innerHTML=icon(3,16)+' Sinkron';
 function majors(s){let a=[],k=0,t='';for(let c of String(s||'')){if(c==='(')k++;if(c===')')k=Math.max(0,k-1);if(!k&&'/|'.includes(c)){a.push(t.trim());t=''}else t+=c}return [...a,t.trim()].filter(Boolean)}
 const logoNames=["Dalam Negeri", "Keuangan", "Pertahanan", "Kepegawaian Negara", "Siber dan Sandi", "Koperasi", "Pendayagunaan Aparatur", "Komunikasi dan Digital", "Sekretariat Negara", "Kementerian Sosial", "Badan Pengawasan Keuangan dan Pembangunan", "Badan Pemeriksa Keuangan", "Badan Gizi Nasional", "Badan Intelijen Negara", "Badan Pusat Statistik", "Badan Siber dan Sandi Negara", "Kejaksaan Republik Indonesia", "Kementerian Agama", "Kementerian Hak Asasi Manusia", "Kementerian Hukum", "Kementerian Imigrasi dan Pemasyarakatan", "Kementerian Kehutanan", "Kementerian Kelautan dan Perikanan", "Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional", "Kementerian Kesehatan", "Kementerian Keuangan", "Kementerian Koperasi", "Kementerian Luar Negeri", "Kementerian Pemuda dan Olahraga", "Kementerian Pendidikan Dasar dan Menengah", "Kementerian Pendidikan Tinggi, Sains, dan Teknologi", "Kementerian Pertanian", "Kepolisian Negara", "Mahkamah Agung RI"];
@@ -202,12 +245,10 @@ function go(p){
  if(pending&&!p&&!selected&&!demo){load(pending);return}
  page=p;currentPage=1;scrollTo(0,0);
  $('nav').innerHTML=['Jelajah','Favorit & Berkas'].map((n,i)=>'<button class="'+(i===p?'on':'')+'" onclick="go('+i+')">'+icon(i)+n+'</button>').join('');
- const intro=demo?'<button class="gold wide" onclick="restore()">Simulasi · Data fiktif × Keluar</button>':'';
- const status=date?'<p class=muted>'+source+' · '+(source==='SSCASN'?'Data terlama':'Diimpor')+' '+new Date(date).toLocaleString('id-ID')+'</p>':'';
-
+ const intro='';
  if(!page&&!selected){
- $('main').innerHTML=intro+'<div class=hero>'+art+'<small>CASN 2026 TRACKER</small><h1>Pilih seleksi<br>kamu</h1>'+(rows.length?'<button class=accent onclick="choose(-1)">Semua seleksi '+icon(6,17)+'</button>':'<small>Sinkronisasi otomatis</small>')+'</div><p class=muted id=refreshNote>'+esc(refreshMessage)+'</p>'+status+
- (rows.length?'<h2>'+groups.length+' pilihan seleksi</h2>'+groups.map((g,i)=>'<button class="event wide" onclick="choose('+i+')"><span class="brand hue'+i%4+'">'+icon([8,2,1,5][i%4],24)+'</span><span>'+esc(g.name)+'<small>'+fmt(g.items.length)+' formasi · '+fmt(g.org.size)+' instansi</small></span><span class=right>'+icon(6,18)+'</span></button>').join(''):'<article><h3>Daftar seleksi</h3><p>Seleksi akan muncul otomatis setelah sinkronisasi berhasil.</p></article><button class="wide soft" onclick="sample()">Coba dengan data simulasi '+icon(6,16)+'</button>');
+ $('main').innerHTML=intro+'<div class="hero landing">'+art+'<small>CASN 2026 TRACKER</small><h1>Pilih seleksi<br>kamu</h1>'+(rows.length?'<button class=accent onclick="choose(-1)">Semua seleksi '+icon(6,17)+'</button>':'<small>Sinkronisasi otomatis</small>')+'<div class=syncInfo role=status>'+progressContent()+'</div></div>'+
+ (rows.length?'<h2>'+groups.length+' pilihan seleksi</h2>'+groups.map((g,i)=>'<button class="event wide" onclick="choose('+i+')"><span class="brand hue'+i%4+'">'+icon([8,2,1,5][i%4],24)+'</span><span>'+esc(g.name)+'<small>'+fmt(g.items.length)+' formasi · '+fmt(g.org.size)+' instansi</small></span><span class=right>'+icon(6,18)+'</span></button>').join(''):'<article><h3>Daftar seleksi</h3><p>Seleksi akan muncul otomatis setelah sinkronisasi berhasil.</p></article>');
  return
  }
  $('main').innerHTML=intro+(page?'<div class=hero>'+art+'<small>KOLEKSI SAYA</small><h1>Favorit<br>& Berkas</h1><span>'+saved().length+' tersimpan</span></div>':'<button class="wide event current" onclick="home()"><span><small>SELEKSI AKTIF</small>'+esc(selected.name)+'</span><span class=right>Ganti</span></button><div class=row><input type=search id=q placeholder="Cari formasi…" value="'+esc(query)+'" oninput="query=this.value;currentPage=1;render()"><button class=primary onclick="filterBox()">'+icon(4)+' Filter</button></div><div id=chips></div>')+'<div id=list></div>';
@@ -459,8 +500,8 @@ function pager(){
  for(let n=start;n<=Math.min(start+2,total);n++){
   numbers+='<button aria-label="Halaman '+n+'" '+(n===currentPage?'aria-current="page"':'')+' onclick="changePage('+n+')">'+n+'</button>'
  }
- return '<div class=pager><button aria-label="Sebelumnya" '+(currentPage===1?'disabled':'')+' onclick="changePage('+(currentPage-1)+')">‹</button>'+numbers+'<button aria-label="Selanjutnya" '+(currentPage===total?'disabled':'')+' onclick="changePage('+(currentPage+1)+')">›</button></div>'+
- '<form class=jump onsubmit="event.preventDefault();changePage(Number(this.elements.destination.value))">Halaman <input name=destination type=number inputmode=numeric aria-label="Nomor halaman" required min=1 max="'+total+'" value="'+currentPage+'"> dari '+fmt(total)+' <button class=soft>Ke halaman</button></form>'
+ return '<div class=pages><div class=pager><button aria-label="Sebelumnya" '+(currentPage===1?'disabled':'')+' onclick="changePage('+(currentPage-1)+')">‹</button>'+numbers+'<button aria-label="Selanjutnya" '+(currentPage===total?'disabled':'')+' onclick="changePage('+(currentPage+1)+')">›</button></div>'+
+ '<form class=jump onsubmit="event.preventDefault();changePage(Number(this.elements.destination.value))"><input name=destination type=number inputmode=numeric aria-label="Nomor halaman" required min=1 max="'+total+'" value="'+currentPage+'"><span>/ '+fmt(total)+'</span><button aria-label="Ke halaman" class=soft>'+icon(6,16)+'</button></form></div>'
 }
 function render(){
  if(el('chips'))el('chips').innerHTML=Object.entries(filters).map(([k,v])=>'<button class=tag onclick="removeFilter(\''+k+'\')">'+esc(v)+' ×</button>').join('');

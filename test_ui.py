@@ -9,7 +9,7 @@ with sync_playwright() as p:
  t.set_default_timeout(2600)
  t.goto(Path('assets/index.html').resolve().as_uri())
  t.wait_for_timeout(300)
- t.get_by_text('Coba dengan',exact=False).click()
+ t.evaluate("""()=>{function sample(){load({source:'Simulasi',data:['Analis Kebijakan','Pranata Komputer','Arsiparis'].map((nama_jabatan,i)=>({nama_jabatan,instansi:['Dinas Contoh','Badan Contoh','Dinas Contoh'][i],lokasi_formasi:['Bandung','Jakarta','Bogor'][i],nama_pendidikan:['S-1 Administrasi Publik | S-1 Hukum','S-1 Informatika / S-1 Sistem Informasi','D-III Kearsipan | D-III Administrasi | S-1 Sejarah'][i],jumlah:[4,8,2][i],usia_min:18,usia_max:35,penghasilan_min:[3500000,5500000,4200000][i],penghasilan_max:[6400000,8100000,6700000][i],jenis_formasi:'Umum',jenis_pengadaan:'CPNS',nama_event:i===0?'Seleksi PPPK':'Seleksi CPNS',persyaratan:[{nama:'Ijazah',mandatory:1},{nama:'Transkrip nilai',mandatory:1}]}))})};sample()}""")
  t.get_by_text('Seleksi CPNS',exact=False).click()
  assert t.locator('article').count()==2
  t.get_by_text('Filter',exact=True).click()
@@ -47,7 +47,8 @@ with sync_playwright() as p:
  t.evaluate(Path('assets/extract.js').read_text())
  t.wait_for_function("window.syncState==='ready'")
  t.evaluate("""()=>{for(const raw of window.catalogParts){acceptChunk(raw.slice(0,30),false);acceptChunk(raw.slice(30),true)}finishRefresh()}""")
- t.wait_for_function('rows.length===2&&!syncing')
+ t.locator('.landing .syncInfo').get_by_text('100%',exact=True).wait_for()
+ assert t.evaluate('rows.length===2&&!syncing')
  t.evaluate('beginRefresh();refreshFailed()')
  assert t.evaluate('rows.length')==2
  t.locator('.event').first.click()
@@ -223,4 +224,17 @@ with sync_playwright() as p:
  assert t.evaluate('visible.slice(0,4).map(majorCount)')==[27,24,22,2]
  t.fill('#q','Tes 905')
  assert t.locator('article').count()==1 and t.locator('.pager').count()==0
+ assert not errors,errors
+ t.evaluate("""load({date:Date.now(),source:'SSCASN',data:['Seleksi CASN Nasional 2026','Seleksi Sekolah Kedinasan 2026','Seleksi PPPK Tenaga Kesehatan dan Guru 2026'].map((nama_event,i)=>({nama_event,instansi:'Instansi',nama_jabatan:'Analis',event_id:i}))});beginRefresh();syncProgress(1,3,0,0)""")
+ for w,h in [(390,840),(360,720),(320,640)]:
+  t.set_viewport_size({'width':w,'height':h})
+  assert t.evaluate("document.body.scrollHeight<=innerHeight && document.querySelector('.landing~.event:last-child').getBoundingClientRect().bottom<=document.querySelector('nav').getBoundingClientRect().top")
+ t.evaluate('sync()')
+ assert t.locator('#retry').is_hidden()
+ assert 'Impor JSON' not in t.inner_text('body') and 'Lihat simulasi' not in t.inner_text('body')
+ assert '18%' in t.locator('.syncPanel').inner_text()
+ t.evaluate("hide();choose(-1);visible=Array(28683);currentPage=1435;el('list').innerHTML=pager()")
+ for w in [320,360,390]:
+  t.set_viewport_size({'width':w,'height':640})
+  assert t.evaluate("document.querySelector('.pages').offsetHeight<=36 && document.body.scrollWidth<=innerWidth")
  assert not errors,errors
