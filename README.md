@@ -2,11 +2,13 @@
 
 Aplikasi Android independen untuk menelusuri formasi yang dimuat oleh [SSCASN](https://sscasn.bkn.go.id/daftar-formasi/). Gunakan Android 8 atau lebih baru dengan Android System WebView terkini.
 
-## Penggunaan versi 2.2.0
+## Penggunaan versi 2.3.0
 
 Katalog diperiksa otomatis pada pembukaan pertama dan setiap kali aplikasi kembali ke latar depan. Halaman daftar SSCASN dimuat di WebView terpisah. Aplikasi memilih tiap tab seleksi secara berurutan dan membaca entri publik formasi-cache: di portal-sscasn/kv. Data dapat berasal dari cache SSCASN yang masih berlaku selama 15 menit. Pembaruan disimpan setelah semua seleksi selesai. Saat pengguna membaca detail atau memilih filter, data baru diterapkan setelah kembali ke halaman pemilihan seleksi. Jika jaringan gagal, cache kedaluwarsa atau akses dibatasi, katalog terakhir dipertahankan. Menu Sinkron menampilkan progres dan menyediakan percobaan ulang. Banner awal memuat status dan waktu data terlama. Persentase dihitung berdasarkan tahapan pemuatan halaman, pemeriksaan seleksi, dan transfer data. Angka 100% muncul setelah transaksi penyimpanan selesai.
 
 Pilih 5, 10, 20 (bawaan), 50, 100 atau Semua pada menu Per halaman. Pilihan tersimpan di perangkat. Semua menampilkan daftar berkelanjutan dengan penambahan otomatis saat digulir. Tombol kembali ke atas muncul setelah menggulir daftar.
+
+Tombol Sinkron membuka status pembaruan. Ketuk salah satu tombol Filter aktif untuk menghapusnya. Geser kepala panel detail ke bawah untuk menutupnya, atau geser isi ke bawah saat sudah berada di awal detail. Tombol tutup tetap tersedia.
 
 Untuk lompat halaman, ketik nomor halaman lalu tekan Enter di keyboard. Navigasi mempertahankan posisi baris nomor halaman sejauh ruang layar memungkinkan.
 

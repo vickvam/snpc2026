@@ -31,8 +31,21 @@ article{box-shadow:0 5px 18px #123d3908}article h3{font-size:17px}article .row b
 .external{margin-top:10px;min-height:44px;background:#13594e;color:white}
 .moreResults{background:#e9e5ff;color:#452b97;border:1px solid #c7bdf8;min-height:50px;justify-content:center}
 .browserAlt{justify-content:center;color:#155d55;font-size:13px}header{font-size:clamp(15px,4.5vw,19px);letter-spacing:-.65px;gap:7px}
-#sync{padding:11px 9px}
-@media(max-width:350px){#sync svg{display:none}}
+#sync{background:#10584f;color:#fff;box-shadow:0 3px 7px #0d473623;border:1px solid #0c463e;flex:none;padding:0 12px;height:40px;gap:6px;border-radius:13px;font-weight:700;white-space:nowrap}
+#sync:active{background:#082f2c;transform:translateY(1px)}
+@media(max-width:365px){#sync{padding:0 8px;gap:4px}header>svg{width:32px}}
+@media(max-width:370px){#sync .syncValue{display:none}}
+#chips:not(:empty){display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+#chips .filterTitle{width:100%;font-weight:700;font-size:12px;color:#335956}
+#chips button{padding:6px 8px 6px 12px;min-height:40px;border-radius:14px;gap:9px;background:white;color:#104e47;border:1.5px solid #328478;font-size:12px;font-weight:700;box-shadow:0 2px 3px #185f5114;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#chips button:active{background:#c4eee3}
+#chips .removeMark{display:grid;place-items:center;border-radius:50%;background:#126459;color:white;width:23px;height:23px;flex:none}
+.sheet.detailSheet{padding-top:0;overscroll-behavior:contain}
+.detailSheet>.detailHead{position:sticky;top:0;background:white;z-index:2;padding:19px 0 8px;border-bottom:1px solid #dfebe7;margin-bottom:12px;touch-action:none;user-select:none}
+.detailHead::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:46px;height:5px;background:#90aaa6;border-radius:6px}
+.detailHead b{color:#21544e;font-size:15px}
+.detailHead button{padding:10px}
+
 .sheet.vacancy{padding:0 16px 24px;border-radius:17px 17px 0 0;color:#233042;max-height:88vh}
 .vacancy .topbar{background:white;position:sticky;top:0;z-index:2;margin:0 -16px 16px;padding:6px 12px;border-bottom:1px solid #e9edf1}
 .vacancy .topbar button{padding:8px;color:#435269}
@@ -149,8 +162,8 @@ function docs(r){
  return [...new Map(list.map(d=>[d.nama,d])).values()];
 }
 function tell(s){clearTimeout(timer);el('toast').textContent=s;el('toast').hidden=false;timer=setTimeout(()=>el('toast').hidden=true,3700)}
-function modal(s){el('toast').hidden=true;$('.sheet').style.removeProperty('height');$('.sheet').style.removeProperty('bottom');$('.sheet').classList.remove('pickerSheet');$('.sheet').innerHTML='<div class=row><b>CASN 2026 Tracker</b><button class="right soft" onclick="hide()">'+icon(7)+'</button></div>'+s;el('overlay').hidden=false;$('.sheet').scrollTop=0;document.body.style.overflow='hidden'}
-function hide(){if(pending&&!selected&&!page&&!demo)queueMicrotask(()=>{if(pending&&el('overlay').hidden&&!selected&&!page&&!demo)load(pending)});$('.sheet').classList.remove('vacancy','pickerSheet');pickKey="";el('overlay').hidden=true;document.body.style.overflow=''}
+function modal(s){resetDrag();el('toast').hidden=true;$('.sheet').style.removeProperty('height');$('.sheet').style.removeProperty('bottom');$('.sheet').classList.remove('pickerSheet');$('.sheet').innerHTML='<div class=row><b>CASN 2026 Tracker</b><button class="right soft" onclick="hide()">'+icon(7)+'</button></div>'+s;el('overlay').hidden=false;$('.sheet').scrollTop=0;document.body.style.overflow='hidden'}
+function hide(){resetDrag();if(pending&&!selected&&!page&&!demo)queueMicrotask(()=>{if(pending&&el('overlay').hidden&&!selected&&!page&&!demo)load(pending)});$('.sheet').classList.remove('vacancy','pickerSheet');pickKey="";el('overlay').hidden=true;document.body.style.overflow=''}
 function back(){if(!el('overlay').hidden){if(pickKey)showFields();else hide();return true}if(page){go(0);return true}if(selected){home();return true}return false}
 let syncing=false,refreshMessage='Menyiapkan katalog…',parts=[],batch=[],oldest=Infinity,pending=null,percent=null;
 function progressContent(){
@@ -163,7 +176,7 @@ function progressContent(){
 function statusText(message,value=null){
  refreshMessage=message;percent=value;
  for(const note of document.querySelectorAll('.syncInfo'))note.innerHTML=progressContent();
- el('sync').innerHTML=icon(3,16)+(syncing?' '+percent+'%':' Sinkron');
+ el('sync').innerHTML=icon(3,16)+'Sinkron'+(syncing?'<span class=syncValue>'+percent+'%</span>':'');
  if(el('retry'))el('retry').hidden=syncing
 }
 function sync(){
@@ -535,7 +548,11 @@ function pager(){
  '<form class=jump onsubmit="event.preventDefault();changePage(Number(this.elements.destination.value),this)"><input name=destination type=number inputmode=numeric enterkeyhint="go" aria-label="Nomor halaman, tekan Enter untuk pindah" required min=1 max="'+total+'" value="'+currentPage+'"><span>/ '+fmt(total)+'</span></form></div>'
 }
 function render(retain=0){
- if(el('chips'))el('chips').innerHTML=Object.entries(filters).map(([k,v])=>'<button class=tag onclick="removeFilter(\''+k+'\')">'+esc(v)+' ×</button>').join('');
+ if(el('chips')){
+  const active=Object.entries(filters).filter(([,v])=>v);
+  el('chips').innerHTML=active.length?'<div class=filterTitle>Filter aktif</div>'+active.map(([k,v])=>
+   '<button aria-label="Hapus filter '+fields[k]+': '+esc(v)+'" onclick="removeFilter(\''+k+'\')"><span>'+esc(v)+'</span><span aria-hidden="true" class=removeMark>'+icon(7,16)+'</span></button>').join(''):''
+ }
  visible=page?saved():pool.filter(match);
  if(!page&&filters.sort)visible=sortResults(visible,filters.sort);
 
@@ -575,11 +592,56 @@ function refreshCard(i){
 function star(i){let r=visible[i];if(fav[r._id])delete fav[r._id];else fav[r._id]=r;localStorage.fav=JSON.stringify(fav);if(page){const heading=$('.hero>span');if(heading)heading.textContent=saved().length+' tersimpan'}refreshCard(i)}
 const key=(r,d)=>JSON.stringify([r._id,d.nama]);
 function tick(i,j,t){let r=visible[i];checks[key(r,docs(r)[j])]=t.checked;localStorage.checks=JSON.stringify(checks);if(!fav[r._id]){star(i);tell('Formasi disimpan di Favorit')}else refreshCard(i)}
+const panelDetail=$('.sheet');
+let drag=null,slide=null;
+function resetDrag(){
+ drag=null;
+ slide?.cancel();slide=null;
+ panelDetail.style.removeProperty('transform');
+ panelDetail.classList.remove('detailSheet')
+}
+panelDetail.addEventListener('touchstart',e=>{
+ if(drag)finishDrag(false);
+ if(!panelDetail.classList.contains('detailSheet')||slide||e.touches.length!==1||e.target.closest('button,a,input,label'))return;
+ if(panelDetail.scrollTop>0&&!e.target.closest('.detailHead'))return;
+ const t=e.touches[0];
+ drag={x:t.clientX,y:t.clientY,distance:0}
+},{passive:true});
+panelDetail.addEventListener('touchmove',e=>{
+ if(!drag)return;
+ if(e.touches.length!==1){finishDrag(false);return}
+ const t=e.touches[0],dy=t.clientY-drag.y,dx=t.clientX-drag.x;
+ if(!drag.distance){
+  if(Math.max(Math.abs(dx),Math.abs(dy))<5)return;
+  if(dy<=Math.abs(dx)||!e.cancelable){drag=null;return}
+ }
+ if(e.cancelable)e.preventDefault();
+ drag.distance=Math.max(0,dy);
+ panelDetail.style.transform='translateY('+drag.distance+'px)'
+},{passive:false});
+function finishDrag(commit){
+ if(!drag)return;
+ const distance=drag.distance;
+ drag=null;
+ panelDetail.style.removeProperty('transform');
+ if(!distance)return;
+ const close=commit&&distance>=Math.min(90,panelDetail.offsetHeight*.2);
+ slide=panelDetail.animate([{transform:'translateY('+distance+'px)'},{transform:close?'translateY(100%)':'none'}],
+  {duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:170,easing:'ease-out',fill:'forwards'});
+ slide.onfinish=()=>{if(close)hide();else{slide.cancel();slide=null}}
+}
+panelDetail.addEventListener('touchend',()=>finishDrag(true));
+panelDetail.addEventListener('touchcancel',()=>finishDrag(false));
 function detail(i){
  let r=visible[i],d=docs(r);
  const register=!demo&&/casn nasional/i.test(r.nama_event)?'<a class="wide primary register" style="display:flex;justify-content:center;padding:12px;border-radius:14px;text-decoration:none;font-weight:650" href="https://daftar-sscasn.bkn.go.id/login">Daftar Sekarang ↗</a>':'';
  modal((demo?'<span class="tag gold">Simulasi</span>':'')+'<h2>'+esc(r.nama_jabatan)+'</h2><div class=row>'+brand(r.instansi)+'<b>'+esc(r.instansi)+'</b></div><p>'+esc(r.lokasi_formasi)+'</p>'+stats(r)+register+'<button style="margin-top:10px" class="soft wide" onclick="star('+i+');hide()">'+icon(1,18,!!fav[r._id])+(fav[r._id]?'Hapus dari favorit':'Simpan favorit')+'</button>'+
  detailFields(r)+'<h3 class=line>Checklist berkas</h3><p>'+(d.length?'Centang berkas yang sudah siap. Formasi otomatis masuk Favorit.':'Data berkas belum tersedia. Periksa pengumuman instansi.')+'</p>'+d.map((x,j)=>'<label class=row><input type=checkbox '+(checks[key(r,x)]?'checked':'')+' onchange="tick('+i+','+j+',this)"><div>'+esc(String(x.nama).replace(/<[^>]*>/g,' '))+badge(x)+'</div></label>').join(''))
+ panelDetail.classList.add('detailSheet');
+ const head=panelDetail.firstElementChild;
+ head.classList.add('detailHead');
+ head.querySelector('b').textContent='Detail formasi';
+ head.querySelector('button').setAttribute('aria-label','Tutup detail formasi')
 }
 go(0)
 </script></html>

@@ -272,3 +272,37 @@ with sync_playwright() as p:
  assert t.locator('#sizeChoice').input_value()=='0'
  t.select_option('#sizeChoice','20')
  assert not errors, errors
+ t.evaluate("""load({source:'SSCASN',data:[{nama_jabatan:'Dosen Lektor',instansi:'Kementerian Pendidikan Tinggi, Sains, dan Teknologi',nama_event:'Seleksi CASN Nasional 2026',event_id:'evt',nama_pendidikan:'S-3 ADMINISTRASI NEGARA',lokasi_formasi:'Universitas Negeri Manado',uraian_tugas:'Tugas akademik '.repeat(100)}]});choose(0);filters={level:'S-3',major:'ADMINISTRASI NEGARA'};render();statusText('Siap',100)""")
+ for width in [320,360,390]:
+  t.set_viewport_size({'width':width,'height':680})
+  assert t.evaluate('document.body.scrollWidth<=innerWidth')
+ assert t.locator('#chips button').count()==2
+ t.locator('#sync').click()
+ assert t.locator('.syncPanel').is_visible()
+ t.evaluate('hide()')
+ t.locator('#chips button').last.click()
+ assert t.evaluate("!filters.major && filters.level==='S-3'")
+ t.locator('#chips button').click()
+ t.locator('article h3').first.click()
+ session=t.context.new_cdp_session(t)
+ session.send('Emulation.setTouchEmulationEnabled',{'enabled':True})
+ def swipe(y,dy):
+  for i in range(11):
+   session.send('Input.dispatchTouchEvent',{'type':'touchStart' if i==0 else 'touchMove','touchPoints':[{'x':110,'y':y+i*dy/10}]})
+  session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+  t.wait_for_timeout(300)
+ head=t.locator('.detailHead').bounding_box()['y']+22
+ swipe(head,35)
+ assert t.locator('.detailSheet').is_visible()
+ swipe(head+240,-160)
+ assert t.evaluate("panelDetail.scrollTop>0")
+ swipe(head+145,115)
+ assert t.locator('.detailSheet').is_visible()
+ t.evaluate('panelDetail.scrollTop=0')
+ swipe(head+120,155)
+ assert t.locator('#overlay').is_hidden()
+ t.locator('article h3').first.click()
+ t.evaluate('panelDetail.scrollTop=160')
+ swipe(head,145)
+ assert t.locator('#overlay').is_hidden()
+ assert not errors,errors
