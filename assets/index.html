@@ -86,7 +86,7 @@ button.event.current{display:grid;grid-template-columns:minmax(0,1fr) max-conten
 .pager button:first-child,.pager button:last-child{font-size:25px}
 .jump{font-size:12px;color:#446262;flex-wrap:wrap}.jump input{width:60px;text-align:center;padding:9px 3px}.jump button{padding:10px}
 .searchHint{text-align:center;font-size:12px;margin:9px 0 2px}.rawLink{display:block;text-align:center;padding:8px;font-size:12px;color:#16594e}.external{text-align:center}
-</style>
+.profile .tag:empty{display:none}</style>
 <header><svg width="38" height="38" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#0b3341"/><path fill="#53dece" d="M70 25A32 32 0 1 0 79 56L68 56A21 21 0 1 1 62 33Z"/><path fill="#f6d37a" d="M32 46L39 39L48 48L72 24L79 31L48 62Z"/></svg>CASN 2026 Tracker<button class="right soft" style="font-size:12px" onclick="sync()" id="sync"></button></header>
 <main></main><nav></nav><div id=overlay hidden onclick="if(event.target===this)hide()"><section class=sheet></section></div><div id=toast hidden></div><input id=file type=file hidden onchange="importFile(this)">
 <script>
@@ -106,15 +106,62 @@ function docs(r){
 }
 function tell(s){clearTimeout(timer);el('toast').textContent=s;el('toast').hidden=false;timer=setTimeout(()=>el('toast').hidden=true,3700)}
 function modal(s){el('toast').hidden=true;$('.sheet').style.removeProperty('height');$('.sheet').style.removeProperty('bottom');$('.sheet').classList.remove('pickerSheet');$('.sheet').innerHTML='<div class=row><b>CASN 2026 Tracker</b><button class="right soft" onclick="hide()">'+icon(7)+'</button></div>'+s;el('overlay').hidden=false;$('.sheet').scrollTop=0;document.body.style.overflow='hidden'}
-function hide(){$('.sheet').classList.remove('vacancy','pickerSheet');pickKey="";el('overlay').hidden=true;document.body.style.overflow=''}
+function hide(){if(pending&&!selected&&!page&&!demo)queueMicrotask(()=>{if(pending&&el('overlay').hidden&&!selected&&!page&&!demo)load(pending)});$('.sheet').classList.remove('vacancy','pickerSheet');pickKey="";el('overlay').hidden=true;document.body.style.overflow=''}
 function back(){if(!el('overlay').hidden){if(pickKey)showFields();else hide();return true}if(page){go(0);return true}if(selected){home();return true}return false}
-function sync(){modal('<h2>Perbarui formasi</h2><p>Buka halaman SSCASN, pilih seleksi dan tunggu hasil tampil. Tekan <b>Ambil data</b> untuk membaca semua seleksi yang tersimpan di halaman itu. Periksa tanggal data karena sebagian bisa berasal dari kunjungan sebelumnya.</p><button class="primary wide" onclick="hide();location.href=\'https://local.invalid/sync\'">Buka SSCASN '+icon(6)+'</button><p>Hanya data formasi publik yang disalin. Tidak perlu masuk akun. Jika akses dibatasi, impor berkas JSON dari respons API formasi BKN.</p><button class="wide soft" onclick="el(\'file\').click()">Impor JSON</button><p>Data baru mengganti katalog lokal. Favorit tetap tersimpan.</p><button class=plain onclick="sample()">Lihat simulasi</button>'+(demo?'<button class=plain onclick="restore()">Keluar simulasi</button>':''))}
+let syncing=false, refreshMessage='Menyiapkan katalog…',parts=[],batch=[],oldest=Infinity,pending=null;
+function statusText(message){
+ refreshMessage=message;
+ const note=el('refreshNote');if(note)note.textContent=message;
+ el('sync').innerHTML=icon(3,16)+(syncing?' Sinkron…':' Sinkron')
+}
+function sync(){
+ modal('<h2>Sinkronisasi otomatis</h2><p>'+esc(refreshMessage)+'</p><p>Setiap kali aplikasi dibuka, katalog diperiksa melalui halaman SSCASN. Data tersimpan tetap tersedia saat offline.</p>'+
+ (!syncing?'<button class="primary wide" onclick="hide();location.href=\'https://local.invalid/sync\'">Periksa sekarang</button><button class="wide soft" onclick="el(\'file\').click()">Impor JSON</button>':'')+
+ (demo?'<button class=plain onclick="restore()">Keluar simulasi</button>':'<button class=plain onclick="sample()">Lihat simulasi</button>'))
+}
+function beginRefresh(){
+ syncing=true;parts=[];batch=[];oldest=Infinity;
+ statusText('Memeriksa semua seleksi di SSCASN…')
+}
+function refreshFailed(){
+ syncing=false;parts=[];batch=[];
+ statusText(rows.length?'Sinkronisasi tertunda. Data tersimpan masih tersedia.':'Belum bisa memuat SSCASN. Periksa internet lalu ketuk Sinkron untuk mencoba lagi.')
+}
+function acceptChunk(text,last){
+ try{
+  parts.push(text);
+  if(last){
+   const set=JSON.parse(parts.join(''));parts=[];
+   if(!Array.isArray(set.data)||!Number.isFinite(set.fetchedAt)||set.data.some(r=>!r||typeof r.nama_jabatan!=='string'||typeof r.instansi!=='string'))throw Error();
+   oldest=Math.min(oldest,set.fetchedAt);
+   for(const row of set.data)batch.push(row)
+  }
+  return true
+ }catch{return false}
+}
+function finishRefresh(){
+ try{
+  if(!db||!batch.length)throw Error();
+  const o={data:batch,source:'SSCASN',date:oldest};batch=[];
+  const tx=db.transaction('data','readwrite');
+  tx.objectStore('data').put(o,'catalog');
+  tx.onabort=refreshFailed;
+  tx.oncomplete=()=>{
+   syncing=false;
+   statusText('Katalog SSCASN siap · '+fmt(o.data.length)+' formasi');
+   if(demo)return;
+   if(selected||page||!el('overlay').hidden){pending=o;return}
+   load(o)
+  }
+ }catch{refreshFailed()}
+}
 const request=indexedDB.open('lacak',1);
 request.onupgradeneeded=()=>request.result.createObjectStore('data');
 request.onsuccess=()=>{db=request.result;restore()};
 request.onerror=()=>tell('Penyimpanan tidak tersedia');
 function restore(){hide();let q=db.transaction('data').objectStore('data').get('catalog');q.onsuccess=()=>load(q.result||{data:[]})}
 function load(o){
+ pending=null;
  rows=o.data;date=o.date;source=o.source;demo=source==='Simulasi';
  rows.forEach((r,i)=>{r._i=i;r._id=JSON.stringify([demo,r.event_id,r.rekrutmen_id,r.id,r.instansi,r.nama_jabatan,r.lokasi_formasi,r.jenis_formasi,r.nama_pendidikan]);r._s=norm([r.nama_jabatan,r.instansi,r.nama_pendidikan,r.lokasi_formasi].join(' '))});
  filters={};query='';eduCache.clear();groupRows();hide();go(0)
@@ -125,7 +172,6 @@ function save(data,source,date){
  const o={data,source,date},tx=db.transaction('data','readwrite');
  tx.objectStore('data').put(o,'catalog');tx.oncomplete=()=>{load(o);tell(fmt(data.length)+' formasi dimuat')};tx.onabort=()=>tell('Gagal menyimpan. Cek ruang penyimpanan.')
 }
-function receive(){try{const sets=JSON.parse(window.buffer);window.buffer='';save(sets.flatMap(s=>s.data),'SSCASN',Math.min(...sets.map(s=>s.fetchedAt||0)))}catch{tell('Format data SSCASN belum dikenali')}}
 async function importFile(t){if(!t.files.length)return;try{let o=JSON.parse(await t.files[0].text());save(o.data||o,'Impor JSON',Date.now())}catch{tell('JSON tidak sesuai format daftar formasi')}finally{t.value=''}}
 function sample(){load({source:'Simulasi',data:['Analis Kebijakan','Pranata Komputer','Arsiparis'].map((nama_jabatan,i)=>({nama_jabatan,instansi:['Dinas Contoh','Badan Contoh','Dinas Contoh'][i],lokasi_formasi:['Bandung','Jakarta','Bogor'][i],nama_pendidikan:['S-1 Administrasi Publik | S-1 Hukum','S-1 Informatika / S-1 Sistem Informasi','D-III Kearsipan | D-III Administrasi | S-1 Sejarah'][i],jumlah:[4,8,2][i],usia_min:18,usia_max:35,penghasilan_min:[3500000,5500000,4200000][i],penghasilan_max:[6400000,8100000,6700000][i],jenis_formasi:'Umum',jenis_pengadaan:'CPNS',nama_event:i===0?'Seleksi PPPK':'Seleksi CPNS',persyaratan:[{nama:'Ijazah',mandatory:1},{nama:'Transkrip nilai',mandatory:1}]}))})}
 el('sync').innerHTML=icon(3,16)+' Sinkron';
@@ -153,14 +199,15 @@ function groupRows(){
 function choose(i){selected=groups[i]||{name:'Semua seleksi',items:rows};pool=selected.items;query='';filters={};go(0)}
 function home(){selected=null;go(0)}
 function go(p){
+ if(pending&&!p&&!selected&&!demo){load(pending);return}
  page=p;currentPage=1;scrollTo(0,0);
  $('nav').innerHTML=['Jelajah','Favorit & Berkas'].map((n,i)=>'<button class="'+(i===p?'on':'')+'" onclick="go('+i+')">'+icon(i)+n+'</button>').join('');
  const intro=demo?'<button class="gold wide" onclick="restore()">Simulasi · Data fiktif × Keluar</button>':'';
  const status=date?'<p class=muted>'+source+' · '+(source==='SSCASN'?'Data terlama':'Diimpor')+' '+new Date(date).toLocaleString('id-ID')+'</p>':'';
 
  if(!page&&!selected){
- $('main').innerHTML=intro+'<div class=hero>'+art+'<small>CASN 2026 TRACKER</small><h1>Pilih seleksi<br>kamu</h1>'+(rows.length?'<button class=accent onclick="choose(-1)">Semua seleksi '+icon(6,17)+'</button>':'<button class=accent onclick="sync()">Ambil seleksi '+icon(6,17)+'</button>')+'</div>'+status+
- (rows.length?'<h2>'+groups.length+' pilihan seleksi</h2>'+groups.map((g,i)=>'<button class="event wide" onclick="choose('+i+')"><span class="brand hue'+i%4+'">'+icon([8,2,1,5][i%4],24)+'</span><span>'+esc(g.name)+'<small>'+fmt(g.items.length)+' formasi · '+fmt(g.org.size)+' instansi</small></span><span class=right>'+icon(6,18)+'</span></button>').join(''):'<article><h3>Belum ada seleksi tersimpan</h3><p>Buka SSCASN dan muat setiap seleksi yang kamu inginkan. Tekan Ambil data setelah hasil tampil. Pilihan seleksi akan muncul di sini.</p></article><button class="wide soft" onclick="sample()">Coba dengan data simulasi '+icon(6,16)+'</button>');
+ $('main').innerHTML=intro+'<div class=hero>'+art+'<small>CASN 2026 TRACKER</small><h1>Pilih seleksi<br>kamu</h1>'+(rows.length?'<button class=accent onclick="choose(-1)">Semua seleksi '+icon(6,17)+'</button>':'<small>Sinkronisasi otomatis</small>')+'</div><p class=muted id=refreshNote>'+esc(refreshMessage)+'</p>'+status+
+ (rows.length?'<h2>'+groups.length+' pilihan seleksi</h2>'+groups.map((g,i)=>'<button class="event wide" onclick="choose('+i+')"><span class="brand hue'+i%4+'">'+icon([8,2,1,5][i%4],24)+'</span><span>'+esc(g.name)+'<small>'+fmt(g.items.length)+' formasi · '+fmt(g.org.size)+' instansi</small></span><span class=right>'+icon(6,18)+'</span></button>').join(''):'<article><h3>Daftar seleksi</h3><p>Seleksi akan muncul otomatis setelah sinkronisasi berhasil.</p></article><button class="wide soft" onclick="sample()">Coba dengan data simulasi '+icon(6,16)+'</button>');
  return
  }
  $('main').innerHTML=intro+(page?'<div class=hero>'+art+'<small>KOLEKSI SAYA</small><h1>Favorit<br>& Berkas</h1><span>'+saved().length+' tersimpan</span></div>':'<button class="wide event current" onclick="home()"><span><small>SELEKSI AKTIF</small>'+esc(selected.name)+'</span><span class=right>Ganti</span></button><div class=row><input type=search id=q placeholder="Cari formasi…" value="'+esc(query)+'" oninput="query=this.value;currentPage=1;render()"><button class=primary onclick="filterBox()">'+icon(4)+' Filter</button></div><div id=chips></div>')+'<div id=list></div>';
@@ -459,25 +506,19 @@ function vacancy(i,fromDetail){
  modal('');
  const sheet=$('.sheet');
  sheet.classList.add('vacancy');
- sheet.innerHTML='<div class="row topbar"><button class=plain onclick="hide();'+(fromDetail?'detail('+i+')':'')+'">‹ &nbsp; Kembali</button><button aria-label="Tutup" class="right plain" onclick="hide()">'+icon(7)+'</button></div>'+
+ sheet.innerHTML='<div class="row topbar"><button class=plain onclick="hide();'+(fromDetail?'detail('+i+')':'')+'">‹ &nbsp; Kembali</button><small class=muted>'+(demo?'Simulasi':'Data tersimpan')+'</small><button aria-label="Tutup" class="right plain" onclick="hide()">'+icon(7)+'</button></div>'+
  '<div class=profile><section><div class=heading>'+brand(r.instansi)+'<div><h3>'+esc(r.nama_jabatan)+'</h3><p>'+esc(r.instansi)+'</p><span class=tag>'+esc(r.nama_event||'Seleksi')+'</span><span class="tag pink">'+esc(r.jenis_pengadaan)+'</span></div></div>'+register+
  '<div class=facts>'+fact(9,'Kebutuhan',r.jumlah!=null?esc(r.jumlah)+' orang':'–')+fact(10,'Jenis formasi',esc(r.jenis_formasi||'–'))+fact(11,'Rentang usia',age)+fact(12,'Estimasi gaji',salary)+'</div></section>'+
  block(5,'Lokasi penempatan',r.lokasi_formasi)+(r.nama_pendidikan?'<section><span class=caption>Kualifikasi pendidikan</span>'+qualifications(r)+'</section>':'')+block(2,'Uraian kerja',r.jobdesc)+
  (d.length?'<section><span class=caption>Persyaratan administrasi</span>'+d.map(x=>'<div class=line>'+esc(String(x.nama).replace(/<[^>]*>/g,' '))+badge(x)+'</div>').join('')+'</section>':'')+'</div>'+
  '<p class=source id=lookupState>'+(demo?'Simulasi · Data fiktif':esc(source)+' · Data tersimpan'+(date?' · '+new Date(date).toLocaleDateString('id-ID'):'') )+'</p>'+
- '<button class="wide soft" onclick="hide();detail('+i+')">Favorit &amp; berkas</button>'+browserButton(r,i);
+ '<a class="wide primary external" href="'+esc(portalLink(r))+'">Buka situs SSCASN ↗</a>';
  sheet.scrollTop=0;
 }
 function browserButton(r,i,detailView=false){
  const direct=officialLink(r);
- const location=String(r.lokasi_formasi||'').trim();
- const term=location||r.nama_jabatan;
- const copy='https://local.invalid/copy-search?field='+(location?'location':'title')+'&term='+encodeURIComponent(term);
- const label=location?'lokasi':'jabatan';
- const field=location?'Lokasi Formasi':'Nama Jabatan';
- return '<a href="'+esc(direct||copy)+'" class="wide primary external" onclick="event.stopPropagation()">'+(direct?'Buka formasi di SSCASN':'Salin '+label+' &amp; buka SSCASN')+' ↗</a>'+
- (direct?'':'<p class=searchHint>Pilih instansi, tempel di <b>'+field+'</b>, pilih sarannya, lalu tekan <b>Cari</b>.</p><a class=rawLink onclick="event.stopPropagation()" href="'+esc(portalLink(r))+'">Buka tanpa menyalin ↗</a>')+
- (detailView?'<button class="wide plain browserAlt" onclick="vacancy('+i+',true)">Ringkasan formasi</button>':'')
+ if(direct)return '<a class="wide primary external" onclick="event.stopPropagation()" href="'+esc(direct)+'">Buka di SSCASN ↗</a>';
+ return '<button class="wide primary external" onclick="event.stopPropagation();vacancy('+i+','+detailView+')">Lihat formasi SSCASN</button>'
 }
 function detail(i){
  let r=visible[i],d=docs(r);

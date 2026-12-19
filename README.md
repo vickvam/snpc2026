@@ -2,16 +2,13 @@
 
 Aplikasi Android independen untuk menelusuri formasi yang dimuat oleh [SSCASN](https://sscasn.bkn.go.id/daftar-formasi/). Gunakan Android 8 atau lebih baru dengan Android System WebView terkini.
 
-## Penggunaan
+## Penggunaan versi 2.0.0
 
-1. Pilih **Sinkron → Buka SSCASN**. Pilih seleksi dan tunggu sampai hasil terlihat.
-2. Ketuk **Ambil data**. Aplikasi menyalin katalog publik dari cache halaman ke penyimpanan lokal, termasuk seleksi dari kunjungan sebelumnya. Cek tanggal data terlama dan pengumuman instansi.
-3. Cari jabatan, pilih filter lalu simpan favorit. Centang dokumen di detail untuk memantau persiapan. Aplikasi tidak menyimpan berkas pribadi.
-4. Jika halaman gagal dimuat, gunakan **Impor JSON** dengan array formasi atau objek berisi array `data`. Setiap entri perlu `nama_jabatan` dan `instansi`. Impor mengganti katalog, sementara favorit lama dapat menyimpan informasi yang sudah berubah. Simulasi menggunakan data fiktif terpisah.
+Katalog diperiksa otomatis pada pembukaan pertama dan setiap kali aplikasi kembali ke latar depan. Halaman daftar SSCASN dimuat di WebView terpisah. Aplikasi memilih tiap tab seleksi secara berurutan dan membaca entri publik formasi-cache: di portal-sscasn/kv. Data dapat berasal dari cache SSCASN yang masih berlaku selama 15 menit. Pembaruan disimpan setelah semua seleksi selesai. Saat pengguna membaca detail atau memilih filter, data baru diterapkan setelah kembali ke halaman pemilihan seleksi. Jika jaringan gagal, cache kedaluwarsa atau akses dibatasi, katalog terakhir dipertahankan. Sinkron menyediakan percobaan ulang dan impor JSON.
 
-## Sumber dan batasan
+Pilih seleksi, filter formasi, lalu ketuk kartu untuk favorit dan checklist. Jika ada tautan khusus resmi, Buka di SSCASN meneruskannya ke browser. Jika tidak, Lihat formasi SSCASN langsung menampilkan detail dari katalog lokal dengan penanda Data tersimpan. Daftar Sekarang membuka login resmi untuk CASN Nasional. Pengguna tetap memilih formasi di situs resmi. Aplikasi tidak membaca atau menulis papan klip.
 
-Kode halaman SSCASN menggunakan https://api-rekrutmen.bkn.go.id/portal/api/event dan rute /portal/api/spf/{event_id} pada host yang sama. Akses otomatis dari lingkungan pengembangan ditolak dengan HTTP 403. Aplikasi membuka halaman resmi dan hanya mengambil entri formasi-cache: dari portal-sscasn/kv ketika pengguna menekan tombol. Tidak ada akses login atau pengambilan di latar belakang. Perubahan struktur cache, pembatasan WebView, atau data yang terlalu besar dapat menghalangi impor. Filter teks membantu pencarian dan tidak menentukan kelayakan. Periksa syarat STR dan disabilitas pada pengumuman resmi.
+Tes memakai simulasi dua tab dan penyimpanan lokal. Sinkronisasi di perangkat Android dengan data langsung bergantung pada ketersediaan dan struktur halaman BKN.
 
 ## Build lokal
 

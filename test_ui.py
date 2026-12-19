@@ -40,9 +40,16 @@ with sync_playwright() as p:
  t.evaluate('restore()')
  t.wait_for_timeout(200)
  t.evaluate("""async()=>{let q=indexedDB.open('portal-sscasn',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');await new Promise(ok=>q.onsuccess=ok);let tx=q.result.transaction('kv','readwrite');tx.objectStore('kv').put(JSON.stringify({fetchedAt:Date.now(),data:[{nama_jabatan:'Test',instansi:'Badan Pusat Statistik',nama_event:'Seleksi uji'}]}),'formasi-cache:abc');await new Promise(ok=>tx.oncomplete=ok)}""")
+ t.evaluate("""()=>{document.body.insertAdjacentHTML('beforeend','<div class="mb-4"><button data-tabid="abc" aria-pressed="true"></button><button data-tabid="second"></button></div>');
+ document.querySelector('[data-tabid=second]').onclick=()=>{
+ let q=indexedDB.open('portal-sscasn');q.onsuccess=()=>q.result.transaction('kv','readwrite').objectStore('kv').put(JSON.stringify({data:[{nama_jabatan:'Test kedua',nama_event:'Uji kedua',instansi:'Kementerian'}],fetchedAt:Date.now()}),'formasi-cache:second')
+ };beginRefresh()}""")
  t.evaluate(Path('assets/extract.js').read_text())
- t.wait_for_function('window.__lacak.length>0')
- t.evaluate('window.buffer=window.__lacak;receive()')
+ t.wait_for_function("window.syncState==='ready'")
+ t.evaluate("""()=>{for(const raw of window.catalogParts){acceptChunk(raw.slice(0,30),false);acceptChunk(raw.slice(30),true)}finishRefresh()}""")
+ t.wait_for_function('rows.length===2&&!syncing')
+ t.evaluate('beginRefresh();refreshFailed()')
+ assert t.evaluate('rows.length')==2
  t.locator('.event').first.click()
  t.wait_for_selector('article h3')
  t.reload()
@@ -98,7 +105,9 @@ with sync_playwright() as p:
  t.locator('.pager [aria-label="Selanjutnya"]').last.click()
  assert t.locator('article').count()==1
  assert 'Unit 20' in t.locator('article').inner_text()
- assert t.evaluate("new URL(document.querySelector('article .external').href).searchParams.get('term')")== 'Unit 20'
+ t.locator('article .external').click()
+ assert 'Unit 20' in t.inner_text('.vacancy')
+ t.evaluate('hide()')
  t.locator('article h3').click()
  assert 'Unit 20' in t.locator('.sheet').inner_text()
  t.evaluate('hide()')
@@ -117,13 +126,14 @@ with sync_playwright() as p:
   t.locator('#choices button').last.click()
   t.evaluate('hide()')
  t.set_viewport_size({'width':360,'height':720})
- t.evaluate("""document.addEventListener('click',e=>{if(e.target.matches('a.external')){e.preventDefault();window.clicked=e.target.href}},true)""")
  t.locator('article .external').first.click()
- assert t.evaluate("window.clicked.startsWith('https://local.invalid/copy-search?field=location')&&document.getElementById('overlay').hidden")
+ assert t.locator('.vacancy').count()==1
+ assert 'Unit 0' in t.inner_text('.vacancy')
+ t.locator('.topbar button').first.click()
  t.locator('article h3').first.click()
  t.locator('.sheet .external').click()
- assert t.locator('.vacancy').count()==0
- t.get_by_text('Ringkasan formasi').click()
+ assert t.locator('.vacancy').count()==1
+ assert t.locator('.vacancy a.external').get_attribute('href')=='https://sscasn.bkn.go.id/daftar-formasi/'
  assert 'Unit 0' in t.inner_text('.vacancy')
  assert t.locator('.register').is_visible()
  assert not errors,errors

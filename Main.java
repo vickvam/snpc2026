@@ -13,10 +13,8 @@ import org.json.*;
 public class Main extends Activity {
     static final String URL="https://sscasn.bkn.go.id/daftar-formasi/";
     FrameLayout root;
-    LinearLayout panel;
     WebView app, portal;
     ValueCallback<Uri[]> upload;
-    boolean busy;
     public void onCreate(Bundle b){
         super.onCreate(b);
         root=new FrameLayout(this);
@@ -35,19 +33,11 @@ public class Main extends Activity {
                 try{if(r.getUrl().toString().equals("https://local.invalid/index.html")) return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(Exception ignored){}
                 return new WebResourceResponse("text/plain","UTF-8",null);
             }
+            public void onPageFinished(WebView v,String url){
+                if("https://local.invalid/index.html".equals(url)){loaded=true;startSync();}
+            }
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req){
                 Uri link=req.getUrl();
-                if(req.isForMainFrame() && req.hasGesture() && "https".equals(link.getScheme())
-                    && "local.invalid".equals(link.getHost()) && "/copy-search".equals(link.getPath())){
-                    String term=link.getQueryParameter("term");
-                    String field="location".equals(link.getQueryParameter("field"))?"Lokasi Formasi":"Nama Jabatan";
-                    if(term!=null && !term.isEmpty()){
-                        android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
-                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText(field,term));
-                        Toast.makeText(Main.this,"Tempel di "+field+", pilih saran, lalu tekan Cari.",Toast.LENGTH_LONG).show();
-                    }
-                    link=Uri.parse(URL);
-                }
                 String host=link.getHost();
                 if(req.isForMainFrame() && req.hasGesture() && "https".equals(link.getScheme())
                     && host!=null && (host.equals("bkn.go.id")||host.endsWith(".bkn.go.id"))
@@ -59,7 +49,7 @@ public class Main extends Activity {
                     }
                     return true;
                 }
-                if(portal==null && req.isForMainFrame() && req.getUrl().toString().equals("https://local.invalid/sync")) open();
+                if(portal==null && req.isForMainFrame() && req.getUrl().toString().equals("https://local.invalid/sync")) startSync();
                 return true;
             }
         });
@@ -89,79 +79,96 @@ public class Main extends Activity {
             upload=null;
         }
     }
-    void open(){
-        app.setVisibility(View.GONE);
-        panel=new LinearLayout(this);panel.setOrientation(1);
-        root.addView(panel,-1,-1);
-        LinearLayout bar=new LinearLayout(this);
-        panel.addView(bar,-1,-2);
-        String[] labels={"Tutup","Muat ulang","Ambil data"};
-        for(int j=0;j<3;j++){
-            int n=j;
-            Button t=new Button(this);t.setText(labels[j]);t.setAllCaps(false);t.setTextSize(13);
-            bar.addView(t,new LinearLayout.LayoutParams(0,-2,1));
-            t.setOnClickListener(x->{if(!busy){if(n==0)close();else if(n==1)portal.reload();else read();}});
-        }
-        TextView hint=new TextView(this);hint.setTextColor(0xffffffff);hint.setPadding(24,10,24,20);
-        hint.setText("Pilih seleksi di SSCASN. Setelah hasil muncul, tekan Ambil data untuk menyalin seleksi yang sudah dimuat.");
-        panel.addView(hint);
-        portal=web();
-        portal.setWebViewClient(new WebViewClient(){
+    boolean loaded,foreground;
+    @Override protected void onStart(){
+        super.onStart();
+        foreground=true;
+        if(loaded)startSync();
+    }
+    @Override protected void onStop(){
+        foreground=false;
+        super.onStop();
+    }
+    @Override protected void onDestroy(){
+        if(portal!=null)dispose(portal);
+        root.removeView(app);
+        app.destroy();
+        super.onDestroy();
+    }
+    void startSync(){
+        if(!loaded||!foreground||portal!=null)return;
+        app.evaluateJavascript("beginRefresh()",null);
+        WebView current=web();
+        portal=current;
+        current.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        current.setFocusable(false);
+        root.addView(current,0,new FrameLayout.LayoutParams(-1,-1));
+        current.setWebViewClient(new WebViewClient(){
+            boolean started;
             public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
-                if(r.hasGesture()&&"https://daftar-sscasn.bkn.go.id/login".equals(r.getUrl().toString())){
-                    try{startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl()));}
-                    catch(android.content.ActivityNotFoundException e){Toast.makeText(Main.this,"Browser tidak ditemukan",Toast.LENGTH_SHORT).show();}
-                    return true;
-                }
-                return !r.getUrl().toString().startsWith(URL);
+                return !URL.equals(r.getUrl().toString());
+            }
+            public void onReceivedError(WebView v,WebResourceRequest r,WebResourceError error){
+                if(r.isForMainFrame())fail(v);
+            }
+            public void onPageFinished(WebView v,String url){
+                if(started||v!=portal||!URL.equals(url))return;
+                started=true;
+                try(InputStream s=getAssets().open("extract.js")){
+                    byte[] bytes=new byte[s.available()];
+                    new DataInputStream(s).readFully(bytes);
+                    v.evaluateJavascript(new String(bytes,"UTF-8"),x->poll(v));
+                }catch(Exception e){fail(v);}
             }
         });
-        panel.addView(portal,-1,-1);
-        portal.loadUrl(URL);
+        current.loadUrl(URL);
+        app.postDelayed(()->fail(current),180000);
     }
-    void close(){
-        root.removeView(panel);panel.removeView(portal);portal.destroy();portal=null;
-        app.setVisibility(View.VISIBLE);
+    void dispose(WebView v){
+        portal=null;
+        root.removeView(v);
+        v.stopLoading();
+        v.destroy();
     }
-    void read(){
-        if(portal.getUrl()==null||!portal.getUrl().startsWith(URL))return;
-        busy=true;
-        Toast.makeText(this,"Membaca formasi…",Toast.LENGTH_SHORT).show();
-        try(InputStream s=getAssets().open("extract.js")){
-            byte[] a=new byte[s.available()]; new DataInputStream(s).readFully(a);
-            portal.evaluateJavascript(new String(a,"UTF-8"),x->poll(0));
-        }catch(Exception e){fail();}
+    void fail(WebView v){
+        if(v!=portal)return;
+        dispose(v);
+        app.evaluateJavascript("refreshFailed()",null);
     }
-    void fail(){
-        busy=false;
-        Toast.makeText(this,"Belum bisa membaca data. Tunggu hasil SSCASN atau gunakan impor JSON.",Toast.LENGTH_LONG).show();
-    }
-    void poll(int n){
-        portal.evaluateJavascript("window.__lacak?.length || 0",x->{
+    void poll(WebView v){
+        if(v!=portal)return;
+        v.evaluateJavascript("window.syncState==='ready'?window.catalogParts.length:window.syncState==='failed'?-1:0",x->{
+            if(v!=portal)return;
             try{
-                int len=Integer.parseInt(x);
-                if(len>0)copy(0,len);
-                else if(n<80)portal.postDelayed(()->poll(n+1),250);
-                else fail();
-            }catch(Exception e){fail();}
+                int count=Integer.parseInt(x);
+                if(count<0)fail(v);
+                else if(count==0)app.postDelayed(()->poll(v),450);
+                else transfer(v,0,count,0);
+            }catch(Exception e){fail(v);}
         });
     }
-    void copy(int pos,int len){
-        int end=Math.min(len,pos+180000);
-        portal.evaluateJavascript("window.__lacak.slice("+pos+","+end+")",x->{
+    void transfer(WebView v,int index,int count,int pos){
+        if(v!=portal)return;
+        int end=pos+160000;
+        v.evaluateJavascript("window.catalogParts["+index+"].slice("+pos+","+end+")",x->{
+            if(v!=portal)return;
             try{
-                Object str=new JSONTokener(x).nextValue();
-                if(!(str instanceof String))throw new IOException();
-                String safe=JSONObject.quote((String)str).replace("\u2028","\\u2028").replace("\u2029","\\u2029");
-                app.evaluateJavascript("window.buffer="+(pos==0?"":"window.buffer+")+safe+";void 0",y->{
-                    if(end<len)copy(end,len);
-                    else{busy=false;close();app.evaluateJavascript("receive()",null);}
+                Object value=new JSONTokener(x).nextValue();
+                if(!(value instanceof String))throw new IOException();
+                String part=(String)value;
+                boolean last=part.length()<end-pos;
+                String safe=JSONObject.quote(part).replace("\u2028","\\u2028").replace("\u2029","\\u2029");
+                app.evaluateJavascript("acceptChunk("+safe+","+last+")",ok->{
+                    if(v!=portal)return;
+                    if(!"true".equals(ok)){fail(v);return;}
+                    if(!last)transfer(v,index,count,end);
+                    else if(index+1<count)transfer(v,index+1,count,0);
+                    else{dispose(v);app.evaluateJavascript("finishRefresh()",null);}
                 });
-            }catch(Exception e){fail();}
+            }catch(Exception e){fail(v);}
         });
     }
     public void onBackPressed(){
-        if(portal!=null){if(!busy)close();return;}
         app.evaluateJavascript("back()",x->{if(!"true".equals(x))moveTaskToBack(true);});
     }
 }
