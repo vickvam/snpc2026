@@ -1,7 +1,7 @@
-name: Publish Lacak Formasi 1.0
+name: Publish Lacak Formasi 1.1.0
 on:
   push:
-    branches: ['release/v1.0.0']
+    branches: ['release/v1.1.0']
 permissions:
   contents: write
 jobs:
@@ -13,11 +13,11 @@ jobs:
           persist-credentials: false
       - name: Verify Android package
         run: |
-          echo 'd8f4bda1d680ca79e0cb800ac74316f47383b86c9d6f6d46d92f5c81649c3cd7  LacakFormasi.apk' | sha256sum -c -
+          sha256sum -c SHA256SUMS
           "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify --verbose LacakFormasi.apk
       - name: Publish APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.0.0 LacakFormasi.apk --target "$GITHUB_SHA" --title "Lacak Formasi 1.0" --notes "Versi uji Android 8+ dengan tanda tangan debug. Filter formasi, favorit, checklist berkas, dan impor JSON. Data asli tidak disertakan. Sinkronisasi SSCASN di perangkat belum terverifikasi. Aplikasi independen."
-          gh release view v1.0.0 --json assets --jq '.assets[].name' | grep -Fx LacakFormasi.apk
+          gh release create v1.1.0 LacakFormasi.apk --target "$GITHUB_SHA" --title "Lacak Formasi 1.1.0" --notes "Versi uji Android 8+ dengan tanda tangan debug. Pilihan seleksi, filter jenjang dan jurusan dengan pencarian, logo instansi, tombol Reset responsif, serta satu tab Favorit dan Berkas. Data asli tidak disertakan. Sinkronisasi SSCASN di perangkat belum terverifikasi. Aplikasi independen."
+          gh release view v1.1.0 --json assets --jq '.assets[].name' | grep -Fx LacakFormasi.apk

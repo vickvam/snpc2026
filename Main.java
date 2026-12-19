@@ -31,6 +31,7 @@ public class Main extends Activity {
         root.addView(app,-1,-1);
         app.setWebViewClient(new WebViewClient(){
             public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
+                try{if(r.getUrl().toString().equals("https://local.invalid/agencies.webp")) return new WebResourceResponse("image/webp",null,getAssets().open("agencies.webp"));}catch(Exception ignored){}
                 try{if(r.getUrl().toString().equals("https://local.invalid/index.html")) return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(Exception ignored){}
                 return new WebResourceResponse("text/plain","UTF-8",null);
             }

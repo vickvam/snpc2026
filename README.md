@@ -20,3 +20,7 @@ Gunakan Linux, JDK 17+, Android SDK Platform 35 dan Build Tools 35.0.0. Atur AND
 ## Pengujian
 
 Jalankan `python test_ui.py` setelah menginstal Playwright Python dan Chromium. Tes menggunakan data simulasi dan cache buatan. Integrasi langsung dengan server BKN di perangkat Android belum diverifikasi.
+
+## Versi 1.1.0
+
+Pilih seleksi dari katalog lokal atau buka semua seleksi. Pada filter pilih jenjang terlebih dahulu, kemudian jurusan. Setiap daftar dapat digulir atau dicari dengan mengetik. Kartu hasil menampilkan pendidikan untuk jenjang yang dipilih. Buka detail untuk melihat kualifikasi lengkap. Favorit dan progres dokumen tersedia dalam satu tab. [Logo](LOGOS.md) dibundel dari SSCASN. Instansi tanpa logo yang cocok memakai inisial.
