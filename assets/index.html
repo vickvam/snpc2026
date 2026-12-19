@@ -473,56 +473,16 @@ function render(){
  el('list').innerHTML=(!page?'<h2>'+fmt(visible.length)+' hasil</h2>'+(filters.sort?.startsWith('Gaji')?'<p>Urutan berdasarkan gaji minimum. Formasi tanpa gaji minimum tampil terakhir.</p>':''):'')+navigation+(!visible.length?'<article>'+(page?'Simpan formasi dengan ikon penanda di Jelajah untuk melihat favorit dan menyiapkan berkas.':'Hasil tidak ditemukan. Coba kurangi filter atau ubah kata kunci.')+'</article>':'')+visible.slice(start,start+pageSize).map((r,index)=>{
  const i=start+index;
  const d=docs(r), count=d.filter(x=>checks[key(r,x)]).length;
- return '<article onclick="detail('+i+')"><div class=row><span class=tag>'+esc(r.jenis_pengadaan||'ASN')+'</span><span class=muted>'+esc(r.jenis_formasi)+'</span><button class="plain right" aria-label="Favorit" onclick="event.stopPropagation();star('+i+')">'+icon(1,22,!!fav[r._id])+'</button></div>'+((page||!selected.id)&&r.nama_event?'<small class=muted>'+esc(r.nama_event)+'</small>':'')+'<h3>'+esc(r.nama_jabatan)+'</h3><div class=row>'+brand(r.instansi)+'<b>'+esc(r.instansi)+'</b></div><p>'+icon(5,15)+' '+esc(r.lokasi_formasi||'Lokasi belum tersedia')+'</p><p class=snippet>'+icon(8,16)+' '+esc(!page&&filters.level?majors(r.nama_pendidikan).filter(m=>degree(m)[0]===filters.level).join(' · '):r.nama_pendidikan||'Cek kualifikasi di instansi')+'</p>'+(countText(r)?'<span class=majorCount>'+countText(r)+'</span>':'')+stats(r)+(page===1?'<progress value="'+count+'" max="'+(d.length||1)+'"></progress><p>'+count+' dari '+d.length+' berkas siap</p>':'')+'<div class="row line"><b>Lihat detail</b><span class=right>'+d.length+' berkas '+icon(6,15)+'</span></div>'+browserButton(r,i)+'</article>'
+ return '<article onclick="detail('+i+')"><div class=row><span class=tag>'+esc(r.jenis_pengadaan||'ASN')+'</span><span class=muted>'+esc(r.jenis_formasi)+'</span><button class="plain right" aria-label="Favorit" onclick="event.stopPropagation();star('+i+')">'+icon(1,22,!!fav[r._id])+'</button></div>'+((page||!selected.id)&&r.nama_event?'<small class=muted>'+esc(r.nama_event)+'</small>':'')+'<h3>'+esc(r.nama_jabatan)+'</h3><div class=row>'+brand(r.instansi)+'<b>'+esc(r.instansi)+'</b></div><p>'+icon(5,15)+' '+esc(r.lokasi_formasi||'Lokasi belum tersedia')+'</p><p class=snippet>'+icon(8,16)+' '+esc(!page&&filters.level?majors(r.nama_pendidikan).filter(m=>degree(m)[0]===filters.level).join(' · '):r.nama_pendidikan||'Cek kualifikasi di instansi')+'</p>'+(countText(r)?'<span class=majorCount>'+countText(r)+'</span>':'')+stats(r)+(page===1?'<progress value="'+count+'" max="'+(d.length||1)+'"></progress><p>'+count+' dari '+d.length+' berkas siap</p>':'')+'<div class="row line"><b>Lihat detail</b><span class=right>'+d.length+' berkas '+icon(6,15)+'</span></div></article>'
  }).join('')+navigation
 }
 function star(i){let r=visible[i];if(fav[r._id])delete fav[r._id];else fav[r._id]=r;localStorage.fav=JSON.stringify(fav);if(page){const heading=$('.hero>span');if(heading)heading.textContent=saved().length+' tersimpan'}render()}
 const key=(r,d)=>JSON.stringify([r._id,d.nama]);
 function tick(i,j,t){let r=visible[i];checks[key(r,docs(r)[j])]=t.checked;localStorage.checks=JSON.stringify(checks);if(!fav[r._id]){star(i);tell('Formasi disimpan di Favorit')}else render()}
-function officialLink(r){
- for(const value of [r.url_formasi,r.link_formasi,r.detail_url,r.url_detail,r.link_detail,r.link,r.url]){
-  if(typeof value!=='string'||!value.trim()||!/^https:\/\/|^\/(?!\/)/i.test(value.trim()))continue;
-  try{
-   const u=new URL(value,'https://sscasn.bkn.go.id');
-   if(u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&/(^|\.)bkn\.go\.id$/.test(u.hostname)&&u.pathname!=='/')return u.href
-  }catch{}
- }
- return ''
-}
-function portalLink(r){
- const direct=officialLink(r);
- if(direct)return direct;
- return 'https://sscasn.bkn.go.id/daftar-formasi/'
-}
-paths.push('M3 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2 M9.5 11a4 4 0 1 1 0-8 4 4 0 1 1 0 8 M16 4q6 4 0 8 M18 15q4 1 4 6','M3 7H21V21H3Z M8 7V3H16V7 M8 7V21 M16 7V21','M3 5H21V21H3Z M7 3V7 M17 3V7 M3 10H21 M8 15H10 M14 15H16','M2 5H22V19H2Z M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M5 12H6 M18 12H19');
-function vacancy(i,fromDetail){
- const r=visible[i],d=docs(r);
- const fact=(n,k,v)=>'<div class=fact>'+icon(n,26)+'<div><span class=caption>'+k+'</span><b>'+v+'</b></div></div>';
- const block=(n,k,v)=>v?'<section><span class=caption>'+icon(n,16)+k+'</span><p>'+esc(String(v).replace(/<[^>]*>/g,' '))+'</p></section>':'';
- const salary=range(money(r.penghasilan_min),money(r.penghasilan_max),x=>'Rp '+fmt(x)).replace(' – ','<br>– ');
- const low=money(r.usia_min),high=money(r.usia_max);
- const age=range(low,high,String)+(low||high?' tahun':'');
- const register=!demo&&/casn nasional/i.test(r.nama_event)?'<button class="wide primary register" onclick="location.href=\'https://daftar-sscasn.bkn.go.id/login\'">↗ Daftar Sekarang</button>':'<div style="height:14px"></div>';
- modal('');
- const sheet=$('.sheet');
- sheet.classList.add('vacancy');
- sheet.innerHTML='<div class="row topbar"><button class=plain onclick="hide();'+(fromDetail?'detail('+i+')':'')+'">‹ &nbsp; Kembali</button><small class=muted>'+(demo?'Simulasi':'Data tersimpan')+'</small><button aria-label="Tutup" class="right plain" onclick="hide()">'+icon(7)+'</button></div>'+
- '<div class=profile><section><div class=heading>'+brand(r.instansi)+'<div><h3>'+esc(r.nama_jabatan)+'</h3><p>'+esc(r.instansi)+'</p><span class=tag>'+esc(r.nama_event||'Seleksi')+'</span><span class="tag pink">'+esc(r.jenis_pengadaan)+'</span></div></div>'+register+
- '<div class=facts>'+fact(9,'Kebutuhan',r.jumlah!=null?esc(r.jumlah)+' orang':'–')+fact(10,'Jenis formasi',esc(r.jenis_formasi||'–'))+fact(11,'Rentang usia',age)+fact(12,'Estimasi gaji',salary)+'</div></section>'+
- block(5,'Lokasi penempatan',r.lokasi_formasi)+(r.nama_pendidikan?'<section><span class=caption>Kualifikasi pendidikan</span>'+qualifications(r)+'</section>':'')+block(2,'Uraian kerja',r.jobdesc)+
- (d.length?'<section><span class=caption>Persyaratan administrasi</span>'+d.map(x=>'<div class=line>'+esc(String(x.nama).replace(/<[^>]*>/g,' '))+badge(x)+'</div>').join('')+'</section>':'')+'</div>'+
- '<p class=source id=lookupState>'+(demo?'Simulasi · Data fiktif':esc(source)+' · Data tersimpan'+(date?' · '+new Date(date).toLocaleDateString('id-ID'):'') )+'</p>'+
- '<a class="wide primary external" href="'+esc(portalLink(r))+'">Buka situs SSCASN ↗</a>';
- sheet.scrollTop=0;
-}
-function browserButton(r,i,detailView=false){
- const direct=officialLink(r);
- if(direct)return '<a class="wide primary external" onclick="event.stopPropagation()" href="'+esc(direct)+'">Buka di SSCASN ↗</a>';
- return '<button class="wide primary external" onclick="event.stopPropagation();vacancy('+i+','+detailView+')">Lihat formasi SSCASN</button>'
-}
 function detail(i){
  let r=visible[i],d=docs(r);
- modal((demo?'<span class="tag gold">Simulasi</span>':'')+'<h2>'+esc(r.nama_jabatan)+'</h2><div class=row>'+brand(r.instansi)+'<b>'+esc(r.instansi)+'</b></div><p>'+esc(r.lokasi_formasi)+'</p>'+stats(r)+browserButton(r,i,true)+'<button style="margin-top:10px" class="soft wide" onclick="star('+i+');hide()">'+icon(1,18,!!fav[r._id])+(fav[r._id]?'Hapus dari favorit':'Simpan favorit')+'</button>'+
+ const register=!demo&&/casn nasional/i.test(r.nama_event)?'<a class="wide primary register" style="display:flex;justify-content:center;padding:12px;border-radius:14px;text-decoration:none;font-weight:650" href="https://daftar-sscasn.bkn.go.id/login">Daftar Sekarang ↗</a>':'';
+ modal((demo?'<span class="tag gold">Simulasi</span>':'')+'<h2>'+esc(r.nama_jabatan)+'</h2><div class=row>'+brand(r.instansi)+'<b>'+esc(r.instansi)+'</b></div><p>'+esc(r.lokasi_formasi)+'</p>'+stats(r)+register+'<button style="margin-top:10px" class="soft wide" onclick="star('+i+');hide()">'+icon(1,18,!!fav[r._id])+(fav[r._id]?'Hapus dari favorit':'Simpan favorit')+'</button>'+
  detailFields(r)+'<h3 class=line>Checklist berkas</h3><p>'+(d.length?'Centang berkas yang sudah siap. Formasi otomatis masuk Favorit.':'Data berkas belum tersedia. Periksa pengumuman instansi.')+'</p>'+d.map((x,j)=>'<label class=row><input type=checkbox '+(checks[key(r,x)]?'checked':'')+' onchange="tick('+i+','+j+',this)"><div>'+esc(String(x.nama).replace(/<[^>]*>/g,' '))+badge(x)+'</div></label>').join(''))
 }
 go(0)

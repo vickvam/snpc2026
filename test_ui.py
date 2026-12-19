@@ -93,21 +93,15 @@ with sync_playwright() as p:
  t.get_by_text('Terapkan',exact=True).click()
  assert t.locator('article').count()==2
  assert not errors,errors
- assert t.locator('article .external').count()==2
- assert t.evaluate("portalLink(visible[0])").endswith('/daftar-formasi/')
- assert t.evaluate("portalLink({link_formasi:'/daftar-formasi/test'})")=='https://sscasn.bkn.go.id/daftar-formasi/test'
- assert t.evaluate("officialLink({url:'https://fakebkn.go.id/test'})")==''
+ assert t.locator('article .external').count()==0
  t.locator('article h3').first.click()
- assert t.locator('.sheet .external').count()==1
+ assert t.locator('.sheet .external').count()==0
  assert not errors,errors
  t.evaluate("""hide();load({source:'Simulasi',data:Array.from({length:21},(_,i)=>({nama_jabatan:'Analis',instansi:'Badan Intelijen Negara',nama_event:'CASN Nasional 2026',event_id:'evt',jenis_formasi:'Umum',lokasi_formasi:'Unit '+i}))});choose(0)""")
  assert t.locator('article').count()==20
  t.locator('.pager [aria-label="Selanjutnya"]').last.click()
  assert t.locator('article').count()==1
  assert 'Unit 20' in t.locator('article').inner_text()
- t.locator('article .external').click()
- assert 'Unit 20' in t.inner_text('.vacancy')
- t.evaluate('hide()')
  t.locator('article h3').click()
  assert 'Unit 20' in t.locator('.sheet').inner_text()
  t.evaluate('hide()')
@@ -126,15 +120,11 @@ with sync_playwright() as p:
   t.locator('#choices button').last.click()
   t.evaluate('hide()')
  t.set_viewport_size({'width':360,'height':720})
- t.locator('article .external').first.click()
- assert t.locator('.vacancy').count()==1
- assert 'Unit 0' in t.inner_text('.vacancy')
- t.locator('.topbar button').first.click()
- t.locator('article h3').first.click()
- t.locator('.sheet .external').click()
- assert t.locator('.vacancy').count()==1
- assert t.locator('.vacancy a.external').get_attribute('href')=='https://sscasn.bkn.go.id/daftar-formasi/'
- assert 'Unit 0' in t.inner_text('.vacancy')
+ assert t.locator('article .external').count()==0
+ t.get_by_text('Lihat detail',exact=True).first.click()
+ assert 'Unit 0' in t.inner_text('.sheet')
+ assert 'Lihat formasi SSCASN' not in t.inner_text('body')
+ assert 'Buka situs SSCASN' not in t.inner_text('body')
  assert t.locator('.register').is_visible()
  assert not errors,errors
  t.evaluate("""hide();load({source:'Simulasi',data:[
