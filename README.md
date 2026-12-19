@@ -1,0 +1,22 @@
+# Lacak Formasi
+
+Aplikasi Android independen untuk menelusuri formasi yang dimuat oleh [SSCASN](https://sscasn.bkn.go.id/daftar-formasi/). Gunakan Android 8 atau lebih baru dengan Android System WebView terkini.
+
+## Penggunaan
+
+1. Pilih **Sinkron → Buka SSCASN**. Pilih seleksi dan tunggu sampai hasil terlihat.
+2. Ketuk **Ambil data**. Aplikasi menyalin katalog publik dari cache halaman ke penyimpanan lokal, termasuk seleksi dari kunjungan sebelumnya. Cek tanggal data terlama dan pengumuman instansi.
+3. Cari jabatan, pilih filter lalu simpan favorit. Centang dokumen di detail untuk memantau persiapan. Aplikasi tidak menyimpan berkas pribadi.
+4. Jika halaman gagal dimuat, gunakan **Impor JSON** dengan array formasi atau objek berisi array `data`. Setiap entri perlu `nama_jabatan` dan `instansi`. Impor mengganti katalog, sementara favorit lama dapat menyimpan informasi yang sudah berubah. Simulasi menggunakan data fiktif terpisah.
+
+## Sumber dan batasan
+
+Kode halaman SSCASN menggunakan https://api-rekrutmen.bkn.go.id/portal/api/event dan rute /portal/api/spf/{event_id} pada host yang sama. Akses otomatis dari lingkungan pengembangan ditolak dengan HTTP 403. Aplikasi membuka halaman resmi dan hanya mengambil entri formasi-cache: dari portal-sscasn/kv ketika pengguna menekan tombol. Tidak ada akses login atau pengambilan di latar belakang. Perubahan struktur cache, pembatasan WebView, atau data yang terlalu besar dapat menghalangi impor. Filter teks membantu pencarian dan tidak menentukan kelayakan. Periksa syarat STR dan disabilitas pada pengumuman resmi.
+
+## Build lokal
+
+Gunakan Linux, JDK 17+, Android SDK Platform 35 dan Build Tools 35.0.0. Atur ANDROID_HOME ke path absolut SDK, lalu jalankan `bash build.sh`. APK uji ditandatangani dengan kunci lokal di out/debug.jks. Build baru dari kunci berbeda tidak dapat dipasang sebagai pembaruan langsung. Gunakan kunci rilis tersendiri untuk distribusi produksi.
+
+## Pengujian
+
+Jalankan `python test_ui.py` setelah menginstal Playwright Python dan Chromium. Tes menggunakan data simulasi dan cache buatan. Integrasi langsung dengan server BKN di perangkat Android belum diverifikasi.

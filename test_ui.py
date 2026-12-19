@@ -1,0 +1,28 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+with sync_playwright() as p:
+ b=p.chromium.launch()
+ t=b.new_page(viewport={'width':390,'height':845})
+ t.on('pageerror',lambda e:print('ERROR',e))
+ t.set_default_timeout(2200)
+ t.goto(Path('assets/index.html').resolve().as_uri())
+ t.wait_for_timeout(300)
+ t.get_by_text('Coba dengan',exact=False).click()
+ t.locator('button.primary').first.click()
+ t.fill('#nama_pendidikan','informatika')
+ t.get_by_text('Terapkan').click()
+ assert t.locator('article').count()==1
+ t.locator('article').click()
+ t.locator('[type=checkbox]').first.check()
+ t.evaluate('hide();go(2)')
+ assert '1 dari 2' in t.inner_text('main')
+ t.evaluate('restore()')
+ t.wait_for_timeout(200)
+ t.evaluate("""async()=>{let q=indexedDB.open('portal-sscasn',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');await new Promise(ok=>q.onsuccess=ok);let tx=q.result.transaction('kv','readwrite');tx.objectStore('kv').put(JSON.stringify({fetchedAt:Date.now(),data:[{nama_jabatan:'Test',instansi:'Test 2'}]}),'formasi-cache:abc');await new Promise(ok=>tx.oncomplete=ok)}""")
+ t.evaluate(Path('assets/extract.js').read_text())
+ t.wait_for_function('window.__lacak.length>0')
+ t.evaluate('window.buffer=window.__lacak;receive()')
+ t.wait_for_selector('article h3')
+ t.reload()
+ t.wait_for_selector('article h3')
+ print(t.inner_text('main'))
