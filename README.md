@@ -28,3 +28,9 @@ Pilih seleksi dari katalog lokal atau buka semua seleksi. Pada filter pilih jenj
 ## Versi 1.2.0
 
 Kartu dan detail menyorot rentang penghasilan, usia dan kuota. Dokumen memiliki penanda Wajib, Opsional atau Cek pengumuman. Filter jenjang mengikuti tingkat pendidikan. Gaji tertinggi memakai maksimum dan gaji terendah memakai minimum. Jika hanya satu nilai tersedia, aplikasi menggunakan nilai itu. Data tanpa penghasilan muncul terakhir.
+
+## Versi 1.3.0
+
+Pilihan filter mengikuti urutan kolom, mulai dari jenjang tertinggi. Pilihan berikutnya dibatasi oleh pilihan sebelumnya. Pengurutan gaji kedua arah hanya menggunakan minimum. Formasi tanpa angka minimum berada di akhir.
+
+Tombol browser membuka tautan formasi HTTPS dari domain BKN jika disertakan. Jika tidak ada, aplikasi membuka daftar SSCASN dengan fragmen teks jabatan dan lokasi atau instansi. Penyorotan bergantung pada dukungan browser dan keberadaan kartu di halaman yang sedang dimuat. Pilih seleksi dan cari jabatan secara manual jika perlu.

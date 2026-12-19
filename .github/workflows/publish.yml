@@ -1,7 +1,7 @@
-name: Publish Lacak Formasi 1.2.0
+name: Publish Lacak Formasi 1.3.0
 on:
   push:
-    branches: ['release/v1.2.0']
+    branches: ['release/v1.3.0']
 permissions:
   contents: write
 jobs:
@@ -19,5 +19,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.2.0 LacakFormasi.apk --target "$GITHUB_SHA" --title "Lacak Formasi 1.2.0" --notes "Versi uji Android 8+ dengan tanda tangan debug. Ringkasan gaji, usia dan kuota, urutan jenjang pendidikan, pengurutan berdasarkan gaji, serta label status dokumen. Data asli tidak disertakan. Sinkronisasi SSCASN di perangkat belum terverifikasi. Aplikasi independen."
-          gh release view v1.2.0 --json assets --jq '.assets[].name' | grep -Fx LacakFormasi.apk
+          gh release create v1.3.0 LacakFormasi.apk --target "$GITHUB_SHA" --title "Lacak Formasi 1.3.0" --notes "Versi uji Android 8+ dengan tanda tangan debug. Filter bertingkat mulai S-3, pengurutan gaji minimum, dan tombol browser untuk tautan resmi atau pencarian di daftar SSCASN. Data asli tidak disertakan. Sinkronisasi SSCASN di perangkat belum terverifikasi. Aplikasi independen."
+          gh release view v1.3.0 --json assets --jq '.assets[].name' | grep -Fx LacakFormasi.apk

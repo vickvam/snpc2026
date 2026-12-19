@@ -51,9 +51,9 @@ with sync_playwright() as p:
  print(t.inner_text('main'))
  assert not errors,errors
  t.set_viewport_size({'width':320,'height':670})
- t.evaluate("""load({source:'Simulasi',data:['S-3','D-IV','D-III','S-1','SMA','D-I','D-II','S-2'].map((d,i)=>({nama_jabatan:'Analis '+i,instansi:'Badan Pusat Statistik',nama_event:'Uji',jumlah:5,nama_pendidikan:d+' Contoh',usia_min:18,usia_max:35,penghasilan_min:i===1?'Rp3.000.000':i===2?4000000:null,penghasilan_max:i===1?'7.500.000':i===2?8500000:null,persyaratan:[{nama:'Ijazah',mandatory:1},{nama:'Sertifikat',mandatory:0},{nama:'Lampiran',wajib_label:'Tidak wajib'}]}))});choose(0)""")
- assert t.evaluate("values('level')")==['SMA','D-I','D-II','D-III','D-IV','S-1','S-2','S-3']
- for mode,expected in [('Gaji tertinggi','Analis 2'),('Gaji terendah','Analis 1')]:
+ t.evaluate("""load({source:'Simulasi',data:['S-3','D-IV','D-III','S-1','SMA','D-I','D-II','S-2'].map((d,i)=>({nama_jabatan:'Analis '+i,instansi:'Badan Pusat Statistik',nama_event:'Uji',jumlah:5,nama_pendidikan:d+' Contoh',usia_min:18,usia_max:35,penghasilan_min:i===1?'Rp3.000.000':i===2?4000000:null,penghasilan_max:i===1?'9.500.000':i===2?8500000:i===0?99000000:null,persyaratan:[{nama:'Ijazah',mandatory:1},{nama:'Sertifikat',mandatory:0},{nama:'Lampiran',wajib_label:'Tidak wajib'}]}))});choose(0)""")
+ assert t.evaluate("values('level')")==['S-3','S-2','S-1','D-IV','D-III','D-II','D-I','SMA']
+ for mode,expected in [('Gaji minimum tertinggi','Analis 2'),('Gaji minimum terendah','Analis 1')]:
   t.get_by_text('Filter',exact=True).click()
   t.locator('#sort').click()
   t.locator('#choices').get_by_text(mode,exact=True).click()
@@ -63,7 +63,33 @@ with sync_playwright() as p:
  t.locator('article').first.click()
  assert t.locator('.sheet .must').inner_text()=='Wajib'
  assert t.locator('.sheet .optional').count()==2
- assert 'Rp3.000.000 – Rp7.500.000' in t.locator('.sheet .pay').inner_text()
+ assert 'Rp3.000.000 – Rp9.500.000' in t.locator('.sheet .pay').inner_text()
  assert '18 – 35 tahun' in t.locator('.sheet .age').inner_text()
  assert t.evaluate("document.querySelector('.sheet').scrollWidth<=innerWidth")
+ assert not errors,errors
+ t.evaluate("""hide();load({source:'Simulasi',data:['D-III Akuntansi | S-1 Manajemen','D-III Teknik','S-1 Informatika'].map((nama_pendidikan,i)=>({nama_pendidikan,nama_jabatan:'Jabatan '+i,instansi:'Instansi '+i,nama_event:'Uji',lokasi_formasi:'Kota '+i,jenis_pengadaan:'Seleksi '+i,jenis_formasi:'Jenis '+i,jumlah:i+2,persyaratan:[{nama:'Dokumen '+i}]}))});choose(0);filterBox()""")
+ def select(key,value):
+  t.locator('#'+key).click()
+  t.locator('#choices button').filter(has_text=value).click()
+ select('level','D-III')
+ for k,prefix in [('instansi','Instansi'),('lokasi_formasi','Kota'),('jenis_pengadaan','Seleksi'),('jenis_formasi','Jenis'),('doc','Dokumen')]:
+  assert t.evaluate('key=>values(key)',k)==[prefix+' 0',prefix+' 1']
+ assert t.evaluate("values('min')")==['2','3']
+ assert t.evaluate("values('major')")==['Akuntansi','Teknik']
+ select('major','Teknik')
+ assert t.evaluate("values('instansi')")==['Instansi 1']
+ select('instansi','Instansi 1')
+ select('lokasi_formasi','Kota 1')
+ select('level','S-1')
+ assert t.evaluate('draft')=={'level':'S-1'}
+ assert t.evaluate("values('instansi')")==['Instansi 0','Instansi 2']
+ t.get_by_text('Terapkan',exact=True).click()
+ assert t.locator('article').count()==2
+ assert not errors,errors
+ assert t.locator('article .external').count()==2
+ assert t.evaluate("portalLink(visible[0])").endswith('#:~:text=Jabatan%200,Kota%200')
+ assert t.evaluate("portalLink({link_formasi:'/daftar-formasi/test'})")=='https://sscasn.bkn.go.id/daftar-formasi/test'
+ assert t.evaluate("officialLink({url:'https://fakebkn.go.id/test'})")==''
+ t.locator('article h3').first.click()
+ assert t.locator('.sheet .external').count()==1
  assert not errors,errors

@@ -36,6 +36,18 @@ public class Main extends Activity {
                 return new WebResourceResponse("text/plain","UTF-8",null);
             }
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req){
+                Uri link=req.getUrl();
+                String host=link.getHost();
+                if(req.isForMainFrame() && req.hasGesture() && "https".equals(link.getScheme())
+                    && host!=null && (host.equals("bkn.go.id")||host.endsWith(".bkn.go.id"))
+                    && link.getUserInfo()==null && link.getPort()==-1){
+                    try{
+                        startActivity(new Intent(Intent.ACTION_VIEW,link).addCategory(Intent.CATEGORY_BROWSABLE));
+                    }catch(android.content.ActivityNotFoundException e){
+                        Toast.makeText(Main.this,"Browser tidak ditemukan",Toast.LENGTH_LONG).show();
+                    }
+                    return true;
+                }
                 if(portal==null && req.isForMainFrame() && req.getUrl().toString().equals("https://local.invalid/sync")) open();
                 return true;
             }
