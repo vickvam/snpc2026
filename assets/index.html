@@ -53,7 +53,21 @@ article{box-shadow:0 5px 18px #123d3908}article h3{font-size:17px}article .row b
 .profile .fact b{font-weight:800}.profile .lineValue{display:block}
 .vacancy .source{font-size:12px;text-align:center;margin:12px auto}
 @media(max-width:360px){.fact>svg{display:none}.profile>section{padding:12px}.profile .heading{gap:9px}.profile h3{font-size:14px}}
-</style>
+a.external{display:flex;align-items:center;justify-content:center;font-weight:650;text-decoration:none;border-radius:14px;padding:12px}
+button.event.current{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:12px}
+.current>span:first-child{min-width:0;overflow-wrap:anywhere}
+.current .right{white-space:nowrap;word-break:normal;overflow-wrap:normal;min-width:max-content;line-height:1.5}
+.sheet.pickerSheet{position:relative;display:grid;grid-template-rows:auto auto minmax(0,1fr);max-height:none;gap:10px;padding:10px 16px;overflow:hidden}
+.pickerSheet>.row{display:none}
+.pickHead{display:flex;align-items:center;gap:8px}
+.pickHead h2{font-size:17px;line-height:1.3;margin:0}
+.pickHead button{height:40px;min-width:40px;justify-content:center;background:#ecf6f3;font-size:25px}
+.pickerSheet #find{margin:0;min-height:48px;line-height:1.4;padding:11px 12px;outline-offset:-2px}
+.pickerSheet #choices{max-height:none;min-height:0;overflow:auto;scroll-padding:6px;isolation:isolate}
+#choices button{display:flex;align-items:center;white-space:normal;line-height:1.5;word-break:normal;overflow-wrap:anywhere;min-height:50px;height:auto;padding:13px 6px}
+#choices button .brand{flex-shrink:0}
+@media(max-height:320px){.sheet.pickerSheet{gap:5px;padding:6px 14px}.pickHead button{height:34px}.pickerSheet #find{min-height:42px;padding:8px}}
+#toast{pointer-events:none}</style>
 <header><svg width="38" height="38" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#0b3341"/><path fill="#53dece" d="M70 25A32 32 0 1 0 79 56L68 56A21 21 0 1 1 62 33Z"/><path fill="#f6d37a" d="M32 46L39 39L48 48L72 24L79 31L48 62Z"/></svg>CASN 2026 Tracker<button class="right soft" style="font-size:12px" onclick="sync()" id="sync"></button></header>
 <main></main><nav></nav><div id=overlay hidden onclick="if(event.target===this)hide()"><section class=sheet></section></div><div id=toast hidden></div><input id=file type=file hidden onchange="importFile(this)">
 <script>
@@ -72,8 +86,8 @@ function docs(r){
  return [...new Map(list.map(d=>[d.nama,d])).values()];
 }
 function tell(s){clearTimeout(timer);el('toast').textContent=s;el('toast').hidden=false;timer=setTimeout(()=>el('toast').hidden=true,3700)}
-function modal(s){$('.sheet').innerHTML='<div class=row><b>CASN 2026 Tracker</b><button class="right soft" onclick="hide()">'+icon(7)+'</button></div>'+s;el('overlay').hidden=false;$('.sheet').scrollTop=0;document.body.style.overflow='hidden'}
-function hide(){if($('.sheet').classList.contains('vacancy')){$('.sheet').classList.remove('vacancy');if(!demo&&location.hostname==='local.invalid')location.href='https://local.invalid/cancel'}pickKey="";el('overlay').hidden=true;document.body.style.overflow=''}
+function modal(s){el('toast').hidden=true;$('.sheet').style.removeProperty('height');$('.sheet').style.removeProperty('bottom');$('.sheet').classList.remove('pickerSheet');$('.sheet').innerHTML='<div class=row><b>CASN 2026 Tracker</b><button class="right soft" onclick="hide()">'+icon(7)+'</button></div>'+s;el('overlay').hidden=false;$('.sheet').scrollTop=0;document.body.style.overflow='hidden'}
+function hide(){$('.sheet').classList.remove('vacancy','pickerSheet');pickKey="";el('overlay').hidden=true;document.body.style.overflow=''}
 function back(){if(!el('overlay').hidden){if(pickKey)showFields();else hide();return true}if(page){go(0);return true}if(selected){home();return true}return false}
 function sync(){modal('<h2>Perbarui formasi</h2><p>Buka halaman SSCASN, pilih seleksi dan tunggu hasil tampil. Tekan <b>Ambil data</b> untuk membaca semua seleksi yang tersimpan di halaman itu. Periksa tanggal data karena sebagian bisa berasal dari kunjungan sebelumnya.</p><button class="primary wide" onclick="hide();location.href=\'https://local.invalid/sync\'">Buka SSCASN '+icon(6)+'</button><p>Hanya data formasi publik yang disalin. Tidak perlu masuk akun. Jika akses dibatasi, impor berkas JSON dari respons API formasi BKN.</p><button class="wide soft" onclick="el(\'file\').click()">Impor JSON</button><p>Data baru mengganti katalog lokal. Favorit tetap tersimpan.</p><button class=plain onclick="sample()">Lihat simulasi</button>'+(demo?'<button class=plain onclick="restore()">Keluar simulasi</button>':''))}
 const request=indexedDB.open('lacak',1);
@@ -216,9 +230,21 @@ function showFields(){
  }).join('')+'</div><div class=actions><button class=soft onclick="resetFilters()">Reset</button><button class=primary onclick="apply()">Terapkan</button></div>');
  $('.fields').scrollTop=offset
 }
+function sizePicker(){
+ const panel=$('.pickerSheet');
+ if(!panel)return;
+ const v=window.visualViewport;
+ panel.style.height=Math.min(620,Math.floor((v?.height||innerHeight)*0.96))+'px';
+ panel.style.bottom=Math.max(0,innerHeight-(v?.height||innerHeight)-(v?.offsetTop||0))+'px'
+}
+window.visualViewport?.addEventListener('resize',sizePicker);
+window.visualViewport?.addEventListener('scroll',sizePicker);
+window.addEventListener('resize',sizePicker);
 function picker(k){
  offset=$('.fields').scrollTop;pickKey=k;options=values(k);
- modal('<button class="plain" onclick="showFields()">‹ Kembali ke filter</button><h2>'+fields[k]+'</h2><input autocomplete=off type=search id=find placeholder="Ketik untuk mencari…" oninput="suggest()"><div id=choices></div>');
+ modal('<div class=pickHead><button class=plain onclick="showFields()" aria-label="Kembali ke filter">‹</button><h2>'+fields[k]+'</h2><button class="right plain" onclick="hide()" aria-label="Tutup">'+icon(7)+'</button></div><input autocomplete=off autocorrect=off spellcheck=false type=search id=find placeholder="Ketik untuk mencari…" oninput="suggest()"><div id=choices></div>');
+ $('.sheet').classList.add('pickerSheet');
+ sizePicker();
  suggest()
 }
 function suggest(){
@@ -229,7 +255,7 @@ function suggest(){
  shown=0;el('choices').innerHTML='<button onclick="selectValue(-1)">'+(pickKey==='sort'?'Urutan sumber':'Semua')+'</button>';
  el('choices').scrollTop=0;more();
  if(!found.length)el('choices').insertAdjacentHTML('beforeend','<p>Tidak ada pilihan yang cocok.</p>');
- el('choices').onscroll=e=>{const x=e.target;if(x.scrollTop+x.clientHeight>=x.scrollHeight-150)more()}
+ el('choices').onscroll=e=>{const x=e.target;if(x!==el('choices'))return;if(x.scrollTop+x.clientHeight>=x.scrollHeight-150)more()}
 }
 function more(){
  let html='';
@@ -281,17 +307,9 @@ function portalLink(r){
  const fragment=[r.nama_jabatan,r.lokasi_formasi||r.instansi].filter(Boolean).map(x=>encodeURIComponent(String(x).trim().slice(0,200)).replace(/-/g,'%2D')).join(',');
  return 'https://sscasn.bkn.go.id/daftar-formasi/#:~:text='+fragment
 }
-function lookupLink(r){
- const direct=officialLink(r);
- if(direct)return direct;
- const data={};
- for(const k of ['event_id','nama_event','instansi','jenis_pengadaan','nama_jabatan','lokasi_formasi','jenis_formasi'])data[k]=String(r[k]??'');
- return 'https://local.invalid/lookup?data='+encodeURIComponent(JSON.stringify(data))
-}
 paths.push('M3 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2 M9.5 11a4 4 0 1 1 0-8 4 4 0 1 1 0 8 M16 4q6 4 0 8 M18 15q4 1 4 6','M3 7H21V21H3Z M8 7V3H16V7 M8 7V21 M16 7V21','M3 5H21V21H3Z M7 3V7 M17 3V7 M3 10H21 M8 15H10 M14 15H16','M2 5H22V19H2Z M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M5 12H6 M18 12H19');
 function vacancy(i,fromDetail){
  const r=visible[i],d=docs(r);
- if(officialLink(r)){location.href=officialLink(r);return}
  const fact=(n,k,v)=>'<div class=fact>'+icon(n,26)+'<div><span class=caption>'+k+'</span><b>'+v+'</b></div></div>';
  const block=(n,k,v)=>v?'<section><span class=caption>'+icon(n,16)+k+'</span><p>'+esc(String(v).replace(/<[^>]*>/g,' '))+'</p></section>':'';
  const salary=range(money(r.penghasilan_min),money(r.penghasilan_max),x=>'Rp '+fmt(x)).replace(' – ','<br>– ');
@@ -306,19 +324,12 @@ function vacancy(i,fromDetail){
  '<div class=facts>'+fact(9,'Kebutuhan',r.jumlah!=null?esc(r.jumlah)+' orang':'–')+fact(10,'Jenis formasi',esc(r.jenis_formasi||'–'))+fact(11,'Rentang usia',age)+fact(12,'Estimasi gaji',salary)+'</div></section>'+
  block(5,'Lokasi penempatan',r.lokasi_formasi)+block(8,'Kualifikasi pendidikan',r.nama_pendidikan)+block(2,'Uraian kerja',r.jobdesc)+
  (d.length?'<section><span class=caption>Persyaratan administrasi</span>'+d.map(x=>'<div class=line>'+esc(String(x.nama).replace(/<[^>]*>/g,' '))+badge(x)+'</div>').join('')+'</section>':'')+'</div>'+
- '<p class=source id=lookupState>'+(demo?'Simulasi · Data fiktif':esc(source)+' · Data tersimpan'+(date?' · '+new Date(date).toLocaleDateString('id-ID'):'')+'<br>Memeriksa halaman SSCASN…')+'</p>'+
- '<button class="wide soft" onclick="hide();detail('+i+')">Favorit &amp; berkas</button>'+
- (demo?'':'<button class="wide plain browserAlt" onclick="location.href=portalLink(visible['+i+'])">Buka daftar di browser ↗</button>');
+ '<p class=source id=lookupState>'+(demo?'Simulasi · Data fiktif':esc(source)+' · Data tersimpan'+(date?' · '+new Date(date).toLocaleDateString('id-ID'):'') )+'</p>'+
+ '<button class="wide soft" onclick="hide();detail('+i+')">Favorit &amp; berkas</button>'+browserButton(r,i);
  sheet.scrollTop=0;
- if(!demo&&location.hostname==="local.invalid")location.href=lookupLink(r)
-}
-function lookupFallback(){
- const note=el('lookupState');
- if(note)note.innerHTML='Data tersimpan · Detail resmi belum dapat dicocokkan.<br><button class="wide soft" onclick="location.href=\'https://local.invalid/manual\'">Pilih manual di SSCASN</button>'
 }
 function browserButton(r,i,detailView=false){
- const direct=officialLink(r);
- return '<button class="wide primary external" onclick="event.stopPropagation();vacancy('+i+','+detailView+')">'+(direct?'Buka formasi di browser ↗':'Cari di SSCASN')+'</button>'+(detailView&&!direct?'<button class="wide plain browserAlt" onclick="location.href=portalLink(visible['+i+'])">Buka daftar di browser ↗</button>':'')
+ return '<a href="'+esc(portalLink(r))+'" class="wide primary external" onclick="event.stopPropagation()">Cari di SSCASN ↗</a>'+(detailView?'<button class="wide plain browserAlt" onclick="vacancy('+i+',true)">Ringkasan formasi</button>':'')
 }
 function detail(i){
  let r=visible[i],d=docs(r);

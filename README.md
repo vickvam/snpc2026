@@ -42,3 +42,7 @@ Tombol hijau Cari di SSCASN membuka halaman resmi di WebView dan mencoba memilih
 ## Versi 1.5.0
 
 CASN 2026 Tracker memakai nama dan ikon baru dengan ID aplikasi yang sama. Cari di SSCASN menampilkan detail katalog lokal seketika saat tautan khusus tidak tersedia. Aplikasi mencoba memuat detail resmi di latar belakang. Jika tidak ada satu hasil cocok, pengguna tetap dapat membaca data lokal atau memilih manual. Daftar Sekarang untuk CASN Nasional membuka halaman masuk resmi, tanpa mengirim pendaftaran.
+
+## Versi 1.6.0
+
+Cari di SSCASN membuka tautan BKN melalui browser eksternal Android. Jika tautan khusus tidak tersedia, aplikasi membuka daftar SSCASN dengan fragmen teks. Pemilihan seleksi dan formasi di browser mungkin perlu dilakukan manual. Ringkasan formasi tetap tersedia di detail. Sinkronisasi tetap menggunakan halaman dalam aplikasi. Daftar saran menyesuaikan tinggi area yang terlihat saat mengetik dan label Ganti mendapat ruang tersendiri.

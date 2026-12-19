@@ -97,40 +97,26 @@ with sync_playwright() as p:
  assert t.evaluate("getComputedStyle(document.querySelector('.moreResults')).backgroundColor!==getComputedStyle(document.querySelector('.external')).backgroundColor")
  t.locator('.moreResults').click()
  assert t.locator('article').count()==21
- target=t.evaluate("JSON.parse(new URL(lookupLink(visible[2])).searchParams.get('data'))")
- lookup=Path('assets/lookup.js').read_text()
- for ambiguous in [False,True]:
-  second='Unit 2' if ambiguous else 'Unit 1'
-  t.set_content("""<button data-tabid="evt" aria-pressed="true">CASN Nasional 2026</button>
-   <button data-tabid="Badan Intelijen Negara" onclick="this.setAttribute('aria-pressed','true')">Badan Intelijen Negara</button>
-   <div><div><input id="filter-nama-jabatan"></div><ul><li>Analis</li></ul></div>
-   <div><div><input id="filter-lokasi-formasi"></div><ul><li>Unit 2</li></ul></div>
-   <div><div><input id="filter-jenis-formasi"></div><ul><li>Umum</li></ul></div>
-   <button onclick="document.body.dataset.searched='yes'">CARI</button>
-   <button onclick="document.body.dataset.opened='first'"><h3>Analis</h3><p>Badan Intelijen Negara</p><span>CASN Nasional 2026</span><span>Umum</span><span>"""+second+"""</span></button>
-   <button onclick="document.body.dataset.opened='second'"><h3>Analis</h3><p>Badan Intelijen Negara</p><span>CASN Nasional 2026</span><span>Umum</span><span>Unit 2</span></button>""")
-  t.evaluate(lookup,target)
-  assert t.evaluate("document.body.dataset.searched")=='yes'
-  assert t.evaluate("document.body.dataset.opened")== (None if ambiguous else 'second')
-  assert t.evaluate("window.lookupStatus")==('manual' if ambiguous else 'opened')
- assert not errors,errors
- t.goto(Path('assets/index.html').resolve().as_uri())
- t.wait_for_timeout(200)
- t.evaluate("""load({source:'Simulasi',data:[{nama_jabatan:'PENELAAH TEKNIS INTELIJEN',instansi:'Badan Intelijen Negara',nama_event:'Seleksi CASN Nasional 2026',jenis_pengadaan:'CPNS',jenis_formasi:'UMUM',jumlah:2,usia_min:18,usia_max:35,penghasilan_min:4500000,penghasilan_max:6500000,lokasi_formasi:'PENELAAH TEKNIS INTELIJEN PADA DEPUTI BIDANG KONTRA INTELIJEN',nama_pendidikan:'S-1 KEBIJAKAN PUBLIK | S-1 POLITIK | S-1 HUKUM INTERNASIONAL | S-1 PSIKOLOGI'}]});choose(0)""")
- for width in [320,375,420]:
-  t.set_viewport_size({'width':width,'height':820})
-  assert 'CASN 2026 Tracker' in t.inner_text('header')
-  assert 'Aplikasi independen' not in t.inner_text('main')
-  t.locator('article .external').click()
-  assert 'KONTRA INTELIJEN' in t.inner_text('.vacancy')
-  assert 'Rp 4.500.000' in t.inner_text('.facts')
-  assert t.evaluate("document.querySelector('.sheet').scrollWidth<=innerWidth && document.body.scrollWidth<=innerWidth")
-  t.locator('.topbar button').first.click()
- assert not errors,errors
- t.evaluate("load({source:'SSCASN',data:rows});choose(0)")
- t.locator('article .external').click()
+ t.evaluate("""load({source:'SSCASN',data:Array.from({length:35},(_,i)=>({nama_jabatan:'Analis',instansi:'Badan Intelijen Negara dan Nama Instansi yang Sangat Panjang '+i,nama_event:'Seleksi CASN Nasional 2026 Pemenuhan SDM PHTC dan Sektor Prioritas Nasional untuk Masyarakat',event_id:'evt',jenis_formasi:'Umum',lokasi_formasi:'Unit '+i}))});choose(0)""")
+ for width in [320,360,390,430]:
+  t.set_viewport_size({'width':width,'height':760})
+  assert t.evaluate("""()=>{const b=document.querySelector('.current .right'),r=document.createRange();r.selectNodeContents(b);return r.getClientRects().length===1&&b.getBoundingClientRect().right<=innerWidth}""")
+  t.get_by_text('Filter',exact=True).click()
+  t.locator('#instansi').click()
+  t.fill('#find','intelijen')
+  t.set_viewport_size({'width':width,'height':285})
+  t.wait_for_timeout(120)
+  assert t.evaluate("""()=>{let input=document.querySelector('#find').getBoundingClientRect(),list=document.querySelector('#choices').getBoundingClientRect(),b=[...document.querySelectorAll('#choices button')];return list.top>input.bottom&&list.bottom<=innerHeight+1&&list.height>80&&b.length===36&&b.every((x,i)=>x.scrollWidth<=x.clientWidth+1&&(!i||x.getBoundingClientRect().top>=b[i-1].getBoundingClientRect().bottom-1))}""")
+  t.locator('#choices button').last.click()
+  t.evaluate('hide()')
+ t.set_viewport_size({'width':360,'height':720})
+ t.evaluate("""document.addEventListener('click',e=>{if(e.target.matches('a.external')){e.preventDefault();window.clicked=e.target.href}},true)""")
+ t.locator('article .external').first.click()
+ assert t.evaluate("window.clicked.startsWith('https://sscasn.bkn.go.id/daftar-formasi/')&&document.getElementById('overlay').hidden")
+ t.locator('article h3').first.click()
+ t.locator('.sheet .external').click()
+ assert t.locator('.vacancy').count()==0
+ t.get_by_text('Ringkasan formasi').click()
+ assert 'Unit 0' in t.inner_text('.vacancy')
  assert t.locator('.register').is_visible()
- t.evaluate('lookupFallback()')
- assert 'Pilih manual' in t.inner_text('#lookupState')
- assert 'KONTRA INTELIJEN' in t.inner_text('.vacancy')
  assert not errors,errors
