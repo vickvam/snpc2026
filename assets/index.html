@@ -28,7 +28,9 @@ article{box-shadow:0 5px 18px #123d3908}article h3{font-size:17px}article .row b
 .must{background:#ffe1de;color:#a12121}.optional{background:#dff1ff;color:#194f85}.unknown{background:#fff1cd;color:#774a00}
 .sheet label.row{padding:12px 0;border-bottom:1px solid #e8efec;margin:0;align-items:flex-start}
 .sheet label.row input{margin:2px 4px 0 0}
-.external{margin-top:10px;min-height:44px}</style>
+.external{margin-top:10px;min-height:44px;background:#13594e;color:white}
+.moreResults{background:#e9e5ff;color:#452b97;border:1px solid #c7bdf8;min-height:50px;justify-content:center}
+.browserAlt{justify-content:center;color:#155d55;font-size:13px}</style>
 <header><svg width="38" height="38" viewBox="0 0 96 96"><rect width="96" height="96" rx="29" fill="#103f40"/><path fill="#bafa82" d="M20 76L37 37 76 20 59 59Z"/><circle cx="48" cy="48" r="8" fill="#103f40"/></svg>Lacak Formasi<button class="right soft" style="font-size:12px" onclick="sync()" id="sync"></button></header>
 <main></main><nav></nav><div id=overlay hidden onclick="if(event.target===this)hide()"><section class=sheet></section></div><div id=toast hidden></div><input id=file type=file hidden onchange="importFile(this)">
 <script>
@@ -235,7 +237,7 @@ function render(){
  el('list').innerHTML=(!page?'<h2>'+fmt(visible.length)+' hasil</h2>'+(filters.sort?.startsWith('Gaji')?'<p>Urutan berdasarkan gaji minimum. Formasi tanpa gaji minimum tampil terakhir.</p>':''):'')+(!visible.length?'<article>'+(page?'Simpan formasi dengan ikon penanda di Jelajah untuk melihat favorit dan menyiapkan berkas.':'Hasil tidak ditemukan. Coba kurangi filter atau ubah kata kunci.')+'</article>':'')+visible.slice(0,limit).map((r,i)=>{
  const d=docs(r), count=d.filter(x=>checks[key(r,x)]).length;
  return '<article onclick="detail('+i+')"><div class=row><span class=tag>'+esc(r.jenis_pengadaan||'ASN')+'</span><span class=muted>'+esc(r.jenis_formasi)+'</span><button class="plain right" aria-label="Favorit" onclick="event.stopPropagation();star('+i+')">'+icon(1,22,!!fav[r._id])+'</button></div>'+((page||!selected.id)&&r.nama_event?'<small class=muted>'+esc(r.nama_event)+'</small>':'')+'<h3>'+esc(r.nama_jabatan)+'</h3><div class=row>'+brand(r.instansi)+'<b>'+esc(r.instansi)+'</b></div><p>'+icon(5,15)+' '+esc(r.lokasi_formasi||'Lokasi belum tersedia')+'</p><p class=snippet>'+icon(8,16)+' '+esc(!page&&filters.level?majors(r.nama_pendidikan).filter(m=>degree(m)[0]===filters.level).join(' · '):r.nama_pendidikan||'Cek kualifikasi di instansi')+'</p>'+stats(r)+(page===1?'<progress value="'+count+'" max="'+(d.length||1)+'"></progress><p>'+count+' dari '+d.length+' berkas siap</p>':'')+'<div class="row line"><b>Lihat detail</b><span class=right>'+d.length+' berkas '+icon(6,15)+'</span></div>'+browserButton(r,i)+'</article>'
- }).join('')+(visible.length>limit?'<button class="wide primary" onclick="limit+=20;render()">Tampilkan lagi</button>':'')
+ }).join('')+(visible.length>limit?'<button class="wide moreResults" onclick="limit+=20;render()">Tampilkan lagi</button>':'')
 }
 function star(i){let r=visible[i];if(fav[r._id])delete fav[r._id];else fav[r._id]=r;localStorage.fav=JSON.stringify(fav);if(page)go(1);else render()}
 const key=(r,d)=>JSON.stringify([r._id,d.nama]);
@@ -256,9 +258,16 @@ function portalLink(r){
  const fragment=[r.nama_jabatan,r.lokasi_formasi||r.instansi].filter(Boolean).map(x=>encodeURIComponent(String(x).trim().slice(0,200)).replace(/-/g,'%2D')).join(',');
  return 'https://sscasn.bkn.go.id/daftar-formasi/#:~:text='+fragment
 }
+function lookupLink(r){
+ const direct=officialLink(r);
+ if(direct)return direct;
+ const data={};
+ for(const k of ['event_id','nama_event','instansi','jenis_pengadaan','nama_jabatan','lokasi_formasi','jenis_formasi'])data[k]=String(r[k]??'');
+ return 'https://local.invalid/lookup?data='+encodeURIComponent(JSON.stringify(data))
+}
 function browserButton(r,i,detailView=false){
  const direct=officialLink(r);
- return '<button class="wide primary external" onclick="event.stopPropagation();location.href=portalLink(visible['+i+'])">'+(direct?'Buka formasi di browser':'Cari di SSCASN')+' ↗</button>'+(detailView&&!direct?'<p class=muted>Tautan khusus belum tersedia. Di browser, pilih seleksi dan cari jabatan ini jika belum disorot.</p>':'')
+ return '<button class="wide primary external" onclick="event.stopPropagation();location.href=lookupLink(visible['+i+'])">'+(direct?'Buka formasi di browser ↗':'Cari di SSCASN')+'</button>'+(detailView&&!direct?'<button class="wide plain browserAlt" onclick="location.href=portalLink(visible['+i+'])">Buka daftar di browser ↗</button>':'')
 }
 function detail(i){
  let r=visible[i],d=docs(r);

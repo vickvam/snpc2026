@@ -37,6 +37,10 @@ public class Main extends Activity {
             }
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req){
                 Uri link=req.getUrl();
+                if(req.isForMainFrame() && portal==null && link.toString().startsWith("https://local.invalid/lookup?data=")){
+                    try{open(new JSONObject(link.getQueryParameter("data")));}catch(Exception ignored){}
+                    return true;
+                }
                 String host=link.getHost();
                 if(req.isForMainFrame() && req.hasGesture() && "https".equals(link.getScheme())
                     && host!=null && (host.equals("bkn.go.id")||host.endsWith(".bkn.go.id"))
@@ -48,7 +52,7 @@ public class Main extends Activity {
                     }
                     return true;
                 }
-                if(portal==null && req.isForMainFrame() && req.getUrl().toString().equals("https://local.invalid/sync")) open();
+                if(portal==null && req.isForMainFrame() && req.getUrl().toString().equals("https://local.invalid/sync")) open(null);
                 return true;
             }
         });
@@ -78,30 +82,54 @@ public class Main extends Activity {
             upload=null;
         }
     }
-    void open(){
+    void open(JSONObject target){
         app.setVisibility(View.GONE);
         panel=new LinearLayout(this);panel.setOrientation(1);
         root.addView(panel,-1,-1);
         LinearLayout bar=new LinearLayout(this);
         panel.addView(bar,-1,-2);
-        String[] labels={"Tutup","Muat ulang","Ambil data"};
+        String[] labels={"Tutup","Muat ulang",target==null?"Ambil data":"Browser"};
         for(int j=0;j<3;j++){
             int n=j;
             Button t=new Button(this);t.setText(labels[j]);t.setAllCaps(false);t.setTextSize(13);
             bar.addView(t,new LinearLayout.LayoutParams(0,-2,1));
-            t.setOnClickListener(x->{if(!busy){if(n==0)close();else if(n==1)portal.reload();else read();}});
+            t.setOnClickListener(x->{if(!busy){if(n==0)close();else if(n==1)portal.reload();else if(target==null)read();else{
+                try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(URL)));}
+                catch(android.content.ActivityNotFoundException e){Toast.makeText(this,"Browser tidak ditemukan",Toast.LENGTH_SHORT).show();}
+            }}});
         }
         TextView hint=new TextView(this);hint.setTextColor(0xffffffff);hint.setPadding(24,10,24,20);
         hint.setText("Pilih seleksi di SSCASN. Setelah hasil muncul, tekan Ambil data untuk menyalin seleksi yang sudah dimuat.");
+        String title=target==null?"":target.optString("instansi")+" · "+target.optString("nama_jabatan");
+        if(target!=null){hint.setMaxLines(3);hint.setText("Mencari "+title);}
         panel.addView(hint);
         portal=web();
         portal.setWebViewClient(new WebViewClient(){
+            public void onPageFinished(WebView v,String url){
+                if(target==null||portal!=v||!url.startsWith(URL))return;
+                try(InputStream in=getAssets().open("lookup.js")){
+                    byte[] code=new byte[in.available()];new DataInputStream(in).readFully(code);
+                    String script=new String(code,"UTF-8").trim();
+                    String param=android.util.Base64.encodeToString(target.toString().getBytes("UTF-8"),android.util.Base64.NO_WRAP);
+                    hint.setText("Mencari "+title);
+                    v.evaluateJavascript("if(!window.lookupStatus){"+script+"(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('"+param+"'),x=>x.charCodeAt(0)))));}",x->status(v,hint,title,0));
+                }catch(Exception ex){hint.setText("Pilih manual: "+title);}
+            }
             public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
                 return !r.getUrl().toString().startsWith(URL);
             }
         });
         panel.addView(portal,-1,-1);
         portal.loadUrl(URL);
+    }
+    void status(WebView v,TextView hint,String title,int n){
+        if(v!=portal)return;
+        v.evaluateJavascript("window.lookupStatus",value->{
+            if(v!=portal)return;
+            if("\"opened\"".equals(value))hint.setText("Detail SSCASN · "+title);
+            else if("\"manual\"".equals(value)||n>=110)hint.setText("Pilih manual di bawah · "+title);
+            else v.postDelayed(()->status(v,hint,title,n+1),500);
+        });
     }
     void close(){
         root.removeView(panel);panel.removeView(portal);portal.destroy();portal=null;

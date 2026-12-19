@@ -93,3 +93,24 @@ with sync_playwright() as p:
  t.locator('article h3').first.click()
  assert t.locator('.sheet .external').count()==1
  assert not errors,errors
+ t.evaluate("""hide();load({source:'Simulasi',data:Array.from({length:21},(_,i)=>({nama_jabatan:'Analis',instansi:'Badan Intelijen Negara',nama_event:'CASN Nasional 2026',event_id:'evt',jenis_formasi:'Umum',lokasi_formasi:'Unit '+i}))});choose(0)""")
+ assert t.evaluate("getComputedStyle(document.querySelector('.moreResults')).backgroundColor!==getComputedStyle(document.querySelector('.external')).backgroundColor")
+ t.locator('.moreResults').click()
+ assert t.locator('article').count()==21
+ target=t.evaluate("JSON.parse(new URL(lookupLink(visible[2])).searchParams.get('data'))")
+ lookup=Path('assets/lookup.js').read_text()
+ for ambiguous in [False,True]:
+  second='Unit 2' if ambiguous else 'Unit 1'
+  t.set_content("""<button data-tabid="evt" aria-pressed="true">CASN Nasional 2026</button>
+   <button data-tabid="Badan Intelijen Negara" onclick="this.setAttribute('aria-pressed','true')">Badan Intelijen Negara</button>
+   <div><div><input id="filter-nama-jabatan"></div><ul><li>Analis</li></ul></div>
+   <div><div><input id="filter-lokasi-formasi"></div><ul><li>Unit 2</li></ul></div>
+   <div><div><input id="filter-jenis-formasi"></div><ul><li>Umum</li></ul></div>
+   <button onclick="document.body.dataset.searched='yes'">CARI</button>
+   <button onclick="document.body.dataset.opened='first'"><h3>Analis</h3><p>Badan Intelijen Negara</p><span>CASN Nasional 2026</span><span>Umum</span><span>"""+second+"""</span></button>
+   <button onclick="document.body.dataset.opened='second'"><h3>Analis</h3><p>Badan Intelijen Negara</p><span>CASN Nasional 2026</span><span>Umum</span><span>Unit 2</span></button>""")
+  t.evaluate(lookup,target)
+  assert t.evaluate("document.body.dataset.searched")=='yes'
+  assert t.evaluate("document.body.dataset.opened")== (None if ambiguous else 'second')
+  assert t.evaluate("window.lookupStatus")==('manual' if ambiguous else 'opened')
+ assert not errors,errors

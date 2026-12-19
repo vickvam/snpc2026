@@ -34,3 +34,7 @@ Kartu dan detail menyorot rentang penghasilan, usia dan kuota. Dokumen memiliki 
 Pilihan filter mengikuti urutan kolom, mulai dari jenjang tertinggi. Pilihan berikutnya dibatasi oleh pilihan sebelumnya. Pengurutan gaji kedua arah hanya menggunakan minimum. Formasi tanpa angka minimum berada di akhir.
 
 Tombol browser membuka tautan formasi HTTPS dari domain BKN jika disertakan. Jika tidak ada, aplikasi membuka daftar SSCASN dengan fragmen teks jabatan dan lokasi atau instansi. Penyorotan bergantung pada dukungan browser dan keberadaan kartu di halaman yang sedang dimuat. Pilih seleksi dan cari jabatan secara manual jika perlu.
+
+## Versi 1.4.0
+
+Tombol hijau Cari di SSCASN membuka halaman resmi di WebView dan mencoba memilih seleksi, instansi atau jenis pengadaan, jabatan, lokasi dan jenis formasi. Detail dibuka jika ada satu kartu yang cocok. Jika pencarian gagal atau ambigu, pilih hasil secara manual. Di detail lokal pilih Buka daftar di browser untuk memakai browser luar. Tautan khusus resmi jika tersedia tetap dibuka langsung. Tombol ungu muda Tampilkan lagi menambah 20 hasil. Pengujian pencarian menggunakan halaman simulasi, perubahan situs dapat memengaruhi pencocokan.
