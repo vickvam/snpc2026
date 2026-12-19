@@ -87,16 +87,23 @@ with sync_playwright() as p:
  assert t.locator('article').count()==2
  assert not errors,errors
  assert t.locator('article .external').count()==2
- assert t.evaluate("portalLink(visible[0])").endswith('#:~:text=Jabatan%200,Kota%200')
+ assert t.evaluate("portalLink(visible[0])").endswith('/daftar-formasi/')
  assert t.evaluate("portalLink({link_formasi:'/daftar-formasi/test'})")=='https://sscasn.bkn.go.id/daftar-formasi/test'
  assert t.evaluate("officialLink({url:'https://fakebkn.go.id/test'})")==''
  t.locator('article h3').first.click()
  assert t.locator('.sheet .external').count()==1
  assert not errors,errors
  t.evaluate("""hide();load({source:'Simulasi',data:Array.from({length:21},(_,i)=>({nama_jabatan:'Analis',instansi:'Badan Intelijen Negara',nama_event:'CASN Nasional 2026',event_id:'evt',jenis_formasi:'Umum',lokasi_formasi:'Unit '+i}))});choose(0)""")
- assert t.evaluate("getComputedStyle(document.querySelector('.moreResults')).backgroundColor!==getComputedStyle(document.querySelector('.external')).backgroundColor")
- t.locator('.moreResults').click()
- assert t.locator('article').count()==21
+ assert t.locator('article').count()==20
+ t.locator('.pager [aria-label="Selanjutnya"]').last.click()
+ assert t.locator('article').count()==1
+ assert 'Unit 20' in t.locator('article').inner_text()
+ assert t.evaluate("new URL(document.querySelector('article .external').href).searchParams.get('term')")== 'Unit 20'
+ t.locator('article h3').click()
+ assert 'Unit 20' in t.locator('.sheet').inner_text()
+ t.evaluate('hide()')
+ t.locator('.pager [aria-label="Sebelumnya"]').first.click()
+ assert t.locator('article').count()==20
  t.evaluate("""load({source:'SSCASN',data:Array.from({length:35},(_,i)=>({nama_jabatan:'Analis',instansi:'Badan Intelijen Negara dan Nama Instansi yang Sangat Panjang '+i,nama_event:'Seleksi CASN Nasional 2026 Pemenuhan SDM PHTC dan Sektor Prioritas Nasional untuk Masyarakat',event_id:'evt',jenis_formasi:'Umum',lokasi_formasi:'Unit '+i}))});choose(0)""")
  for width in [320,360,390,430]:
   t.set_viewport_size({'width':width,'height':760})
@@ -112,7 +119,7 @@ with sync_playwright() as p:
  t.set_viewport_size({'width':360,'height':720})
  t.evaluate("""document.addEventListener('click',e=>{if(e.target.matches('a.external')){e.preventDefault();window.clicked=e.target.href}},true)""")
  t.locator('article .external').first.click()
- assert t.evaluate("window.clicked.startsWith('https://sscasn.bkn.go.id/daftar-formasi/')&&document.getElementById('overlay').hidden")
+ assert t.evaluate("window.clicked.startsWith('https://local.invalid/copy-search?field=location')&&document.getElementById('overlay').hidden")
  t.locator('article h3').first.click()
  t.locator('.sheet .external').click()
  assert t.locator('.vacancy').count()==0
@@ -196,4 +203,24 @@ with sync_playwright() as p:
  t.evaluate("delete draft.instansi;showFields()")
  select('major','Hukum')
  assert t.evaluate("!draft.cap&&values('cap').join()==='Maksimal 24 jurusan'")
+ assert not errors,errors
+ t.evaluate('hide();draft={};filters={};render()')
+ t.set_viewport_size({'width':320,'height':680})
+ assert t.locator('.pager').count()==2
+ assert t.evaluate("document.body.scrollWidth<=innerWidth")
+ t.locator('.jump input').first.fill('46')
+ t.locator('.jump button').first.click()
+ assert t.locator('article').count()==7
+ assert t.locator('article h3').first.inner_text()=='Tes 900'
+ t.evaluate("filterBox()")
+ select('sort','Jabatan Z–A')
+ t.get_by_text('Terapkan',exact=True).click()
+ assert t.locator('article h3').first.inner_text()=='Tes 906'
+ assert t.evaluate('currentPage')==1
+ t.evaluate("filterBox()")
+ select('sort','Jurusan paling banyak')
+ t.get_by_text('Terapkan',exact=True).click()
+ assert t.evaluate('visible.slice(0,4).map(majorCount)')==[27,24,22,2]
+ t.fill('#q','Tes 905')
+ assert t.locator('article').count()==1 and t.locator('.pager').count()==0
  assert not errors,errors

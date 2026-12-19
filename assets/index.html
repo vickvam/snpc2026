@@ -80,6 +80,12 @@ button.event.current{display:grid;grid-template-columns:minmax(0,1fr) max-conten
 .capHelp{padding:12px 14px;background:#edf6f4;border-radius:12px;color:#34544e}
 .capBadge{flex:none;margin-left:auto;background:#e5f4ec;color:#145a47;font-size:12px;padding:5px 9px;border-radius:10px;font-weight:700;white-space:nowrap}
 #choices button:has(.capBadge){justify-content:space-between;gap:7px}
+.pager,.jump{display:flex;justify-content:center;align-items:center;gap:6px;margin:12px 0}
+.pager button{min-width:0;flex:1;max-width:56px;padding:0 2px;height:44px;justify-content:center;background:#ece9ff;color:#4b3696;font-size:14px;font-variant-numeric:tabular-nums}
+.pager button[aria-current]{background:#5842ab;color:white}.pager button:disabled{opacity:.4}
+.pager button:first-child,.pager button:last-child{font-size:25px}
+.jump{font-size:12px;color:#446262;flex-wrap:wrap}.jump input{width:60px;text-align:center;padding:9px 3px}.jump button{padding:10px}
+.searchHint{text-align:center;font-size:12px;margin:9px 0 2px}.rawLink{display:block;text-align:center;padding:8px;font-size:12px;color:#16594e}.external{text-align:center}
 </style>
 <header><svg width="38" height="38" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#0b3341"/><path fill="#53dece" d="M70 25A32 32 0 1 0 79 56L68 56A21 21 0 1 1 62 33Z"/><path fill="#f6d37a" d="M32 46L39 39L48 48L72 24L79 31L48 62Z"/></svg>CASN 2026 Tracker<button class="right soft" style="font-size:12px" onclick="sync()" id="sync"></button></header>
 <main></main><nav></nav><div id=overlay hidden onclick="if(event.target===this)hide()"><section class=sheet></section></div><div id=toast hidden></div><input id=file type=file hidden onchange="importFile(this)">
@@ -89,7 +95,7 @@ const paths=['M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0','M6 4Q6 3 7 3H17
 const icon=(i,size=20,fill=false)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="'+(fill?'currentColor':'none')+'"><path d="'+paths[i]+'"/></svg>';
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'), norm=x=>String(x??'').toLowerCase().replace(/[-\s.]+/g,' ').trim(), fmt=x=>Number(x).toLocaleString('id-ID');
 const art='<svg class="art" viewBox="0 0 180 200"><circle cx="123" cy="99" r="54" fill="#f9d68b"/><path d="M0 169L86 88L124 125L166 86L190 110V220H0" fill="#56a795"/><path d="M50 200L180 115V200" fill="#288478"/><path d="M102 163L108 79H117L123 163Z" fill="#f9f6df"/><path d="M108 80L103 73H122L117 80M93 164V153H132V164" fill="#f3b64f"/><path d="M112 71Q103 64 114 50Q111 56 117 62T112 71" fill="#ffae3b"/><path d="M50 185V147H84V185M135 186V131H161V186" fill="#bcdfbe"/><path stroke="#468e80" stroke-width="5" stroke-dasharray="5 5" d="M56 155H82M56 165H82M142 141H160M142 151H160"/><path d="M0 200Q86 147 180 175V200" fill="#85c788"/><path d="M20 200Q105 194 180 150V200" fill="#c0f887"/><path d="M55 62q6-3 11 3q4-8 12-7M124 30q6-3 12 4q4-9 12-7" stroke="#fff" fill="none" stroke-width="2"/></svg>';
-let rows=[], page=0, filters={}, query='', limit=20, demo=false, date=0, source='', timer, db;
+let rows=[], page=0, filters={}, query='', currentPage=1, demo=false, date=0, source='', timer, db;
 let fav=JSON.parse(localStorage.fav||'{}'), checks=JSON.parse(localStorage.checks||'{}');
 
 function docs(r){
@@ -147,7 +153,7 @@ function groupRows(){
 function choose(i){selected=groups[i]||{name:'Semua seleksi',items:rows};pool=selected.items;query='';filters={};go(0)}
 function home(){selected=null;go(0)}
 function go(p){
- page=p;limit=20;scrollTo(0,0);
+ page=p;currentPage=1;scrollTo(0,0);
  $('nav').innerHTML=['Jelajah','Favorit & Berkas'].map((n,i)=>'<button class="'+(i===p?'on':'')+'" onclick="go('+i+')">'+icon(i)+n+'</button>').join('');
  const intro=demo?'<button class="gold wide" onclick="restore()">Simulasi · Data fiktif × Keluar</button>':'';
  const status=date?'<p class=muted>'+source+' · '+(source==='SSCASN'?'Data terlama':'Diimpor')+' '+new Date(date).toLocaleString('id-ID')+'</p>':'';
@@ -157,7 +163,7 @@ function go(p){
  (rows.length?'<h2>'+groups.length+' pilihan seleksi</h2>'+groups.map((g,i)=>'<button class="event wide" onclick="choose('+i+')"><span class="brand hue'+i%4+'">'+icon([8,2,1,5][i%4],24)+'</span><span>'+esc(g.name)+'<small>'+fmt(g.items.length)+' formasi · '+fmt(g.org.size)+' instansi</small></span><span class=right>'+icon(6,18)+'</span></button>').join(''):'<article><h3>Belum ada seleksi tersimpan</h3><p>Buka SSCASN dan muat setiap seleksi yang kamu inginkan. Tekan Ambil data setelah hasil tampil. Pilihan seleksi akan muncul di sini.</p></article><button class="wide soft" onclick="sample()">Coba dengan data simulasi '+icon(6,16)+'</button>');
  return
  }
- $('main').innerHTML=intro+(page?'<div class=hero>'+art+'<small>KOLEKSI SAYA</small><h1>Favorit<br>& Berkas</h1><span>'+saved().length+' tersimpan</span></div>':'<button class="wide event current" onclick="home()"><span><small>SELEKSI AKTIF</small>'+esc(selected.name)+'</span><span class=right>Ganti</span></button><div class=row><input type=search id=q placeholder="Cari formasi…" value="'+esc(query)+'" oninput="query=this.value;limit=20;render()"><button class=primary onclick="filterBox()">'+icon(4)+' Filter</button></div><div id=chips></div>')+'<div id=list></div>';
+ $('main').innerHTML=intro+(page?'<div class=hero>'+art+'<small>KOLEKSI SAYA</small><h1>Favorit<br>& Berkas</h1><span>'+saved().length+' tersimpan</span></div>':'<button class="wide event current" onclick="home()"><span><small>SELEKSI AKTIF</small>'+esc(selected.name)+'</span><span class=right>Ganti</span></button><div class=row><input type=search id=q placeholder="Cari formasi…" value="'+esc(query)+'" oninput="query=this.value;currentPage=1;render()"><button class=primary onclick="filterBox()">'+icon(4)+' Filter</button></div><div id=chips></div>')+'<div id=list></div>';
  render()
 }
 function degree(m){
@@ -280,13 +286,24 @@ function money(value){
  return Number.isFinite(n)&&n>0?n:null
 }
 function sortResults(data,mode){
- if(mode==='Jurusan paling sedikit')return data.map(r=>({r,n:majorCount(r)||Infinity})).sort((a,b)=>a.n===b.n?0:a.n-b.n).map(x=>x.r);
+ if(mode==='Jurusan paling sedikit'||mode==='Jurusan paling banyak'){
+  const dir=mode==='Jurusan paling sedikit'?1:-1;
+  return data.map(r=>({r,n:majorCount(r)})).sort((a,b)=>{
+   if(a.n===b.n)return 0;
+   if(!a.n||!b.n)return !a.n?1:-1;
+   return dir*(a.n-b.n)
+  }).map(x=>x.r)
+ }
+ if(mode==='Jabatan A–Z'||mode==='Jabatan Z–A'){
+  const byName=new Intl.Collator('id',{numeric:true,sensitivity:'base'});
+  return data.sort((a,b)=>(mode==='Jabatan A–Z'?1:-1)*byName.compare(a.nama_jabatan,b.nama_jabatan))
+ }
  if(mode.startsWith('Gaji')){
   const high=mode==='Gaji minimum tertinggi';
   const byPay=data.map(r=>({r,pay:money(r.penghasilan_min)}));
   return byPay.sort((a,b)=>a.pay===b.pay?0:a.pay===null?1:b.pay===null?-1:(high?-1:1)*(a.pay-b.pay)).map(x=>x.r)
  }
- return data.sort((a,b)=>mode==='Jabatan A–Z'?a.nama_jabatan.localeCompare(b.nama_jabatan):(mode==='Kuota terkecil'?1:-1)*(a.jumlah-b.jumlah))
+ return data.sort((a,b)=>(mode==='Kuota terkecil'?1:-1)*(a.jumlah-b.jumlah))
 }
 function range(lo,hi,format){
  if(lo&&hi)return lo===hi?format(lo):format(lo)+' – '+format(hi);
@@ -304,7 +321,7 @@ function badge(x){
 }
 function values(k){
  if(k==='cap')return capOptions();
- if(k==='sort')return ['Gaji minimum tertinggi','Gaji minimum terendah','Kuota terbesar','Kuota terkecil','Jurusan paling sedikit','Jabatan A–Z'];
+ if(k==='sort')return ['Gaji minimum tertinggi','Gaji minimum terendah','Kuota terbesar','Kuota terkecil','Jurusan paling sedikit','Jurusan paling banyak','Jabatan A–Z','Jabatan Z–A'];
  const prior=cascade.slice(0,cascade.indexOf(k)).filter(key=>draft[key]);
  let set=new Set(),majorKeys=new Set();
  for(let r of pool){
@@ -374,24 +391,45 @@ function selectValue(i){
  showFields()
 }
 function resetFilters(){draft={};query=el('q').value='';apply()}
-function apply(){filters={...draft};hide();limit=20;render()}
-function removeFilter(k){delete filters[k];if(k==='level')delete filters.major;if(k==='level'||k==='major')delete filters.cap;limit=20;render()}
+function apply(){filters={...draft};hide();currentPage=1;render()}
+function removeFilter(k){delete filters[k];if(k==='level')delete filters.major;if(k==='level'||k==='major')delete filters.cap;currentPage=1;render()}
 function match(r){
  return (!query||r._s.includes(norm(query)))&&cascade.every(k=>eligible(r,k,filters))
 }
 function saved(){return Object.values(fav).filter(r=>r._id.startsWith('['+demo+',')).map(r=>rows.find(x=>x._id===r._id)||r)}
 let visible=[];
+const pageSize=20;
+function pageCount(){return Math.max(1,Math.ceil(visible.length/pageSize))}
+function changePage(n){
+ if(!Number.isInteger(n)||n<1||n>pageCount())return;
+ currentPage=n;render();el('list').scrollIntoView({block:'start'})
+}
+function pager(){
+ const total=pageCount();
+ if(total===1)return '';
+ const start=Math.max(1,Math.min(currentPage-1,total-2));
+ let numbers='';
+ for(let n=start;n<=Math.min(start+2,total);n++){
+  numbers+='<button aria-label="Halaman '+n+'" '+(n===currentPage?'aria-current="page"':'')+' onclick="changePage('+n+')">'+n+'</button>'
+ }
+ return '<div class=pager><button aria-label="Sebelumnya" '+(currentPage===1?'disabled':'')+' onclick="changePage('+(currentPage-1)+')">‹</button>'+numbers+'<button aria-label="Selanjutnya" '+(currentPage===total?'disabled':'')+' onclick="changePage('+(currentPage+1)+')">›</button></div>'+
+ '<form class=jump onsubmit="event.preventDefault();changePage(Number(this.elements.destination.value))">Halaman <input name=destination type=number inputmode=numeric aria-label="Nomor halaman" required min=1 max="'+total+'" value="'+currentPage+'"> dari '+fmt(total)+' <button class=soft>Ke halaman</button></form>'
+}
 function render(){
  if(el('chips'))el('chips').innerHTML=Object.entries(filters).map(([k,v])=>'<button class=tag onclick="removeFilter(\''+k+'\')">'+esc(v)+' ×</button>').join('');
  visible=page?saved():pool.filter(match);
  if(!page&&filters.sort)visible=sortResults(visible,filters.sort);
 
- el('list').innerHTML=(!page?'<h2>'+fmt(visible.length)+' hasil</h2>'+(filters.sort?.startsWith('Gaji')?'<p>Urutan berdasarkan gaji minimum. Formasi tanpa gaji minimum tampil terakhir.</p>':''):'')+(!visible.length?'<article>'+(page?'Simpan formasi dengan ikon penanda di Jelajah untuk melihat favorit dan menyiapkan berkas.':'Hasil tidak ditemukan. Coba kurangi filter atau ubah kata kunci.')+'</article>':'')+visible.slice(0,limit).map((r,i)=>{
+ currentPage=Math.min(currentPage,pageCount());
+ const start=(currentPage-1)*pageSize;
+ const navigation=pager();
+ el('list').innerHTML=(!page?'<h2>'+fmt(visible.length)+' hasil</h2>'+(filters.sort?.startsWith('Gaji')?'<p>Urutan berdasarkan gaji minimum. Formasi tanpa gaji minimum tampil terakhir.</p>':''):'')+navigation+(!visible.length?'<article>'+(page?'Simpan formasi dengan ikon penanda di Jelajah untuk melihat favorit dan menyiapkan berkas.':'Hasil tidak ditemukan. Coba kurangi filter atau ubah kata kunci.')+'</article>':'')+visible.slice(start,start+pageSize).map((r,index)=>{
+ const i=start+index;
  const d=docs(r), count=d.filter(x=>checks[key(r,x)]).length;
  return '<article onclick="detail('+i+')"><div class=row><span class=tag>'+esc(r.jenis_pengadaan||'ASN')+'</span><span class=muted>'+esc(r.jenis_formasi)+'</span><button class="plain right" aria-label="Favorit" onclick="event.stopPropagation();star('+i+')">'+icon(1,22,!!fav[r._id])+'</button></div>'+((page||!selected.id)&&r.nama_event?'<small class=muted>'+esc(r.nama_event)+'</small>':'')+'<h3>'+esc(r.nama_jabatan)+'</h3><div class=row>'+brand(r.instansi)+'<b>'+esc(r.instansi)+'</b></div><p>'+icon(5,15)+' '+esc(r.lokasi_formasi||'Lokasi belum tersedia')+'</p><p class=snippet>'+icon(8,16)+' '+esc(!page&&filters.level?majors(r.nama_pendidikan).filter(m=>degree(m)[0]===filters.level).join(' · '):r.nama_pendidikan||'Cek kualifikasi di instansi')+'</p>'+(countText(r)?'<span class=majorCount>'+countText(r)+'</span>':'')+stats(r)+(page===1?'<progress value="'+count+'" max="'+(d.length||1)+'"></progress><p>'+count+' dari '+d.length+' berkas siap</p>':'')+'<div class="row line"><b>Lihat detail</b><span class=right>'+d.length+' berkas '+icon(6,15)+'</span></div>'+browserButton(r,i)+'</article>'
- }).join('')+(visible.length>limit?'<button class="wide moreResults" onclick="limit+=20;render()">Tampilkan lagi</button>':'')
+ }).join('')+navigation
 }
-function star(i){let r=visible[i];if(fav[r._id])delete fav[r._id];else fav[r._id]=r;localStorage.fav=JSON.stringify(fav);if(page)go(1);else render()}
+function star(i){let r=visible[i];if(fav[r._id])delete fav[r._id];else fav[r._id]=r;localStorage.fav=JSON.stringify(fav);if(page){const heading=$('.hero>span');if(heading)heading.textContent=saved().length+' tersimpan'}render()}
 const key=(r,d)=>JSON.stringify([r._id,d.nama]);
 function tick(i,j,t){let r=visible[i];checks[key(r,docs(r)[j])]=t.checked;localStorage.checks=JSON.stringify(checks);if(!fav[r._id]){star(i);tell('Formasi disimpan di Favorit')}else render()}
 function officialLink(r){
@@ -407,8 +445,7 @@ function officialLink(r){
 function portalLink(r){
  const direct=officialLink(r);
  if(direct)return direct;
- const fragment=[r.nama_jabatan,r.lokasi_formasi||r.instansi].filter(Boolean).map(x=>encodeURIComponent(String(x).trim().slice(0,200)).replace(/-/g,'%2D')).join(',');
- return 'https://sscasn.bkn.go.id/daftar-formasi/#:~:text='+fragment
+ return 'https://sscasn.bkn.go.id/daftar-formasi/'
 }
 paths.push('M3 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2 M9.5 11a4 4 0 1 1 0-8 4 4 0 1 1 0 8 M16 4q6 4 0 8 M18 15q4 1 4 6','M3 7H21V21H3Z M8 7V3H16V7 M8 7V21 M16 7V21','M3 5H21V21H3Z M7 3V7 M17 3V7 M3 10H21 M8 15H10 M14 15H16','M2 5H22V19H2Z M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M5 12H6 M18 12H19');
 function vacancy(i,fromDetail){
@@ -432,7 +469,15 @@ function vacancy(i,fromDetail){
  sheet.scrollTop=0;
 }
 function browserButton(r,i,detailView=false){
- return '<a href="'+esc(portalLink(r))+'" class="wide primary external" onclick="event.stopPropagation()">Cari di SSCASN ↗</a>'+(detailView?'<button class="wide plain browserAlt" onclick="vacancy('+i+',true)">Ringkasan formasi</button>':'')
+ const direct=officialLink(r);
+ const location=String(r.lokasi_formasi||'').trim();
+ const term=location||r.nama_jabatan;
+ const copy='https://local.invalid/copy-search?field='+(location?'location':'title')+'&term='+encodeURIComponent(term);
+ const label=location?'lokasi':'jabatan';
+ const field=location?'Lokasi Formasi':'Nama Jabatan';
+ return '<a href="'+esc(direct||copy)+'" class="wide primary external" onclick="event.stopPropagation()">'+(direct?'Buka formasi di SSCASN':'Salin '+label+' &amp; buka SSCASN')+' ↗</a>'+
+ (direct?'':'<p class=searchHint>Pilih instansi, tempel di <b>'+field+'</b>, pilih sarannya, lalu tekan <b>Cari</b>.</p><a class=rawLink onclick="event.stopPropagation()" href="'+esc(portalLink(r))+'">Buka tanpa menyalin ↗</a>')+
+ (detailView?'<button class="wide plain browserAlt" onclick="vacancy('+i+',true)">Ringkasan formasi</button>':'')
 }
 function detail(i){
  let r=visible[i],d=docs(r);

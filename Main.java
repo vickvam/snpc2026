@@ -37,6 +37,17 @@ public class Main extends Activity {
             }
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req){
                 Uri link=req.getUrl();
+                if(req.isForMainFrame() && req.hasGesture() && "https".equals(link.getScheme())
+                    && "local.invalid".equals(link.getHost()) && "/copy-search".equals(link.getPath())){
+                    String term=link.getQueryParameter("term");
+                    String field="location".equals(link.getQueryParameter("field"))?"Lokasi Formasi":"Nama Jabatan";
+                    if(term!=null && !term.isEmpty()){
+                        android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText(field,term));
+                        Toast.makeText(Main.this,"Tempel di "+field+", pilih saran, lalu tekan Cari.",Toast.LENGTH_LONG).show();
+                    }
+                    link=Uri.parse(URL);
+                }
                 String host=link.getHost();
                 if(req.isForMainFrame() && req.hasGesture() && "https".equals(link.getScheme())
                     && host!=null && (host.equals("bkn.go.id")||host.endsWith(".bkn.go.id"))

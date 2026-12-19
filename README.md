@@ -58,3 +58,9 @@ Setelah memilih jenjang dan jurusan, buka Jumlah jurusan per formasi. Gulir hing
 ## Versi 1.8.1
 
 Batas jurusan mengikuti jenjang, jurusan, kata pencarian dan filter aktif. Hanya batas terkecil untuk setiap jumlah hasil yang ditampilkan. Jika angka yang diketik menghasilkan jumlah yang sama dengan batas lebih rendah, aplikasi menawarkan batas terendah yang setara. Saat jurusan berubah, batas lama dihapus.
+
+## Versi 1.9.0
+
+Daftar menampilkan 20 formasi per halaman. Pilih nomor halaman, panah atau ketik tujuan. Urutan tambahan mencakup Jurusan paling banyak dan Jabatan Z–A. Formasi dengan syarat semua jurusan diurutkan di atas jumlah terbatas saat memilih paling banyak.
+
+Jika tidak ada tautan detail, Salin lokasi & buka SSCASN menyalin teks penempatan ke papan klip Android dan membuka daftar resmi di browser. Jika lokasi kosong, nama jabatan digunakan. Pilih seleksi dan instansi, tempel di kolom terkait, pilih saran lalu tekan Cari. Gunakan Buka tanpa menyalin untuk mempertahankan isi papan klip. Browser tidak mengisi kolom otomatis.
