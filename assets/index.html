@@ -173,37 +173,47 @@ const eduCache=new Map();
 function edu(r){let k=r.nama_pendidikan;if(!eduCache.has(k))eduCache.set(k,majors(k).map(degree));return eduCache.get(k)}
 const capName=n=>n===1?'Hanya 1 jurusan':'Maksimal '+n+' jurusan';
 const capNumber=v=>Number(String(v).match(/\d+/)?.[0]||0);
-let counts=[],unlimited=0;
+let counts=new Map(),unlimited=0;
 function capOptions(){
- const frequencies=[];
+ counts=new Map();
  unlimited=0;
- let largest=0;
+ const active=cascade.filter(k=>k!=='cap'&&draft[k]);
+ const term=norm(query);
  for(const r of pool){
-  if(!eligible(r,'level',draft)||!eligible(r,'major',draft))continue;
-  const n=majorCount(r);
-  if(n&&Number.isFinite(n))largest=Math.max(largest,n);
-  if((query&&!r._s.includes(norm(query)))||!cascade.every(k=>k==='cap'||eligible(r,k,draft)))continue;
+  if((term&&!r._s.includes(term))||!active.every(k=>eligible(r,k,draft)))continue;
   unlimited++;
-  if(n&&Number.isFinite(n))frequencies[n]=(frequencies[n]||0)+1
+  const n=majorCount(r);
+  if(Number.isFinite(n)&&n>0)counts.set(n,(counts.get(n)||0)+1)
  }
- counts=[0];
- for(let i=1;i<=largest;i++)counts[i]=counts[i-1]+(frequencies[i]||0);
- return Array.from({length:largest},(_,i)=>capName(i+1))
+ // Each nonempty group adds new results at exactly one threshold.
+ const thresholds=[...counts.keys()].sort((a,b)=>a-b);
+ let total=0;
+ for(const n of thresholds){total+=counts.get(n);counts.set(n,total)}
+ return thresholds.map(capName)
 }
 function countBadge(n){
- return '<span class="capBadge">'+fmt(n===undefined?unlimited:counts[Math.min(n,counts.length-1)])+' hasil</span>'
+ return '<span class="capBadge">'+fmt(n===undefined?unlimited:counts.get(n))+' hasil</span>'
 }
 function capSuggest(q){
  const list=el('choices');
  const n=Number(q),valid=/^\d+$/.test(q)&&Number.isSafeInteger(n)&&n>0;
- found=q?(valid?[capName(n)]:[]):options;
+ let equivalent;
+ if(q&&valid){
+  for(const option of options){
+   if(capNumber(option)>n)break;
+   equivalent=option
+  }
+ }
+ found=q?(equivalent?[equivalent]:[]):options;
  shown=0;
  list.innerHTML=(q?'':'<button onclick="selectValue(-1)">Semua'+countBadge()+'</button>')+
  (q&&!valid?'<p>Masukkan bilangan bulat mulai dari 1.</p>':'');
  list.scrollTop=0;
+ if(valid&&!equivalent)list.insertAdjacentHTML('beforeend','<p>Tidak ada formasi dengan batas ini.</p>');
+ if(valid&&equivalent&&capNumber(equivalent)!==n)list.insertAdjacentHTML('beforeend','<p>Batas '+n+' memberi hasil yang sama dengan batas '+capNumber(equivalent)+'.</p>');
  more();
  if(q)list.insertAdjacentHTML('beforeend','<button onclick="selectValue(-1)">Semua'+countBadge()+'</button>');
- list.insertAdjacentHTML('beforeend','<p class="capHelp">Batas mencakup jurusanmu. D-IV Akuntansi dan S-1 Akuntansi dihitung terpisah. Pilih Semua untuk menyertakan formasi tanpa batas jurusan.</p>');
+ list.insertAdjacentHTML('beforeend','<p class="capHelp">Hanya batas yang menambah hasil yang ditampilkan. Setiap kombinasi jenjang dan jurusan dihitung terpisah. Pilih Semua untuk menyertakan formasi tanpa batas jurusan.</p>');
  list.onscroll=()=>{if(list===el('choices')&&list.scrollTop+list.clientHeight>=list.scrollHeight-160)more()}
 }
 const generic=m=>/^(semua|segala|seluruh) (jurusan|program studi|bidang ilmu)$/.test(norm(m));
@@ -358,7 +368,7 @@ function more(){
 }
 function selectValue(i){
  if(pickKey==='level'&&draft.level!==found[i]){delete draft.major;delete draft.cap}
- if(pickKey==='major'&&(i<0||generic(found[i])))delete draft.cap;
+ if(pickKey==='major'&&draft.major!==found[i])delete draft.cap;
  if(i<0)delete draft[pickKey];else draft[pickKey]=found[i];
  if(pickKey!=='cap')reconcile(pickKey);
  showFields()

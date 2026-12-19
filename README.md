@@ -54,3 +54,7 @@ Pilih jenjang dan jurusan spesifik, lalu buka Jumlah jurusan per formasi. Hanya 
 ## Versi 1.8.0
 
 Setelah memilih jenjang dan jurusan, buka Jumlah jurusan per formasi. Gulir hingga angka tertinggi dalam data atau ketik batas sendiri. Jumlah hasil mengikuti filter dan pencarian aktif. Semua menghapus batas dan menyertakan formasi terbuka untuk semua jurusan pada jenjang yang cocok. Pilih Urutkan → Jurusan paling sedikit untuk mendahulukan kualifikasi paling spesifik. Formasi tanpa jumlah pasti ditempatkan terakhir.
+
+## Versi 1.8.1
+
+Batas jurusan mengikuti jenjang, jurusan, kata pencarian dan filter aktif. Hanya batas terkecil untuk setiap jumlah hasil yang ditampilkan. Jika angka yang diketik menghasilkan jumlah yang sama dengan batas lebih rendah, aplikasi menawarkan batas terendah yang setara. Saat jurusan berubah, batas lama dihapus.
