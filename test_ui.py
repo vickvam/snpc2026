@@ -152,3 +152,30 @@ with sync_playwright() as p:
  select('level','D-IV')
  assert t.evaluate("!draft.cap&&!draft.major")
  assert not errors,errors
+ t.evaluate("draft={level:'S-1',major:'AKUNTANSI'};showFields()")
+ t.locator('#cap').click()
+ assert t.locator('#choices button').count()==14
+ assert t.locator('#choices button').nth(3).inner_text().endswith('5 hasil')
+ t.fill('#find','3')
+ t.press('#find','Enter')
+ t.get_by_text('Terapkan',exact=True).click()
+ assert t.locator('article').count()==5
+ t.evaluate("filterBox()")
+ t.locator('#cap').click()
+ t.fill('#find','0')
+ assert t.locator('#choices .capBadge').count()==1
+ t.fill('#find','13')
+ t.locator('#choices button').first.click()
+ select('sort','Jurusan paling sedikit')
+ t.get_by_text('Terapkan',exact=True).click()
+ assert t.evaluate('visible.map(majorCount)')==[1,2,2,2,3,13]
+ t.evaluate("""load({source:'Simulasi',data:[{nama_jabatan:'Tes',instansi:'Uji',nama_pendidikan:Array.from({length:111},(_,i)=>'S-1 Bidang '+i).join(' | ')}]});choose(0);filterBox();draft={level:'S-1',major:'Bidang 0'};showFields()""")
+ t.locator('#cap').click()
+ for n in (101,112):
+  t.evaluate("el('choices').scrollTop=el('choices').scrollHeight")
+  t.wait_for_function("n=>document.querySelectorAll('#choices button').length===n",arg=n)
+ t.fill('#find','200')
+ t.press('#find','Enter')
+ t.get_by_text('Terapkan',exact=True).click()
+ assert t.evaluate('visible.length')==1
+ assert not errors,errors

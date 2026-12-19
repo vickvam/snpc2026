@@ -1,7 +1,7 @@
-name: Publish CASN 2026 Tracker 1.7.1
+name: Publish CASN 2026 Tracker 1.8.0
 on:
   push:
-    branches: ['release/v1.7.1']
+    branches: ['release/v1.8.0']
 permissions:
   contents: write
 jobs:
@@ -19,5 +19,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.7.1 CASN2026Tracker.apk --target "$GITHUB_SHA" --title "CASN 2026 Tracker 1.7.1" --notes "Versi uji Android 8+ dengan tanda tangan debug. Filter menghitung setiap pasangan jenjang dan jurusan secara terpisah. S-1 Akuntansi dan D-IV Akuntansi dihitung dua. Tampilan detail menyoroti kualifikasi yang dipilih."
-          gh release view v1.7.1 --json assets --jq '.assets[].name' | grep -Fx CASN2026Tracker.apk
+          gh release create v1.8.0 CASN2026Tracker.apk --target "$GITHUB_SHA" --title "CASN 2026 Tracker 1.8.0" --notes "Versi uji Android 8+ dengan tanda tangan debug. Batas jumlah jurusan dapat diketik atau dipilih dengan pratinjau jumlah hasil. Tambahan pengurutan jurusan paling sedikit."
+          gh release view v1.8.0 --json assets --jq '.assets[].name' | grep -Fx CASN2026Tracker.apk

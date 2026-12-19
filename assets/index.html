@@ -78,6 +78,8 @@ button.event.current{display:grid;grid-template-columns:minmax(0,1fr) max-conten
 .qualifications .chosen{background:#e0f6ec;color:#104d42;font-weight:700;border:1px solid #96d8bf}
 .chosen strong{font-size:11px;display:block;color:#11624c;margin-bottom:2px}
 .capHelp{padding:12px 14px;background:#edf6f4;border-radius:12px;color:#34544e}
+.capBadge{flex:none;margin-left:auto;background:#e5f4ec;color:#145a47;font-size:12px;padding:5px 9px;border-radius:10px;font-weight:700;white-space:nowrap}
+#choices button:has(.capBadge){justify-content:space-between;gap:7px}
 </style>
 <header><svg width="38" height="38" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#0b3341"/><path fill="#53dece" d="M70 25A32 32 0 1 0 79 56L68 56A21 21 0 1 1 62 33Z"/><path fill="#f6d37a" d="M32 46L39 39L48 48L72 24L79 31L48 62Z"/></svg>CASN 2026 Tracker<button class="right soft" style="font-size:12px" onclick="sync()" id="sync"></button></header>
 <main></main><nav></nav><div id=overlay hidden onclick="if(event.target===this)hide()"><section class=sheet></section></div><div id=toast hidden></div><input id=file type=file hidden onchange="importFile(this)">
@@ -169,7 +171,41 @@ function degree(m){
 }
 const eduCache=new Map();
 function edu(r){let k=r.nama_pendidikan;if(!eduCache.has(k))eduCache.set(k,majors(k).map(degree));return eduCache.get(k)}
-const limits=['Hanya 1 jurusan','Maksimal 2 jurusan'];
+const capName=n=>n===1?'Hanya 1 jurusan':'Maksimal '+n+' jurusan';
+const capNumber=v=>Number(String(v).match(/\d+/)?.[0]||0);
+let counts=[],unlimited=0;
+function capOptions(){
+ const frequencies=[];
+ unlimited=0;
+ let largest=0;
+ for(const r of pool){
+  if(!eligible(r,'level',draft)||!eligible(r,'major',draft))continue;
+  const n=majorCount(r);
+  if(n&&Number.isFinite(n))largest=Math.max(largest,n);
+  if((query&&!r._s.includes(norm(query)))||!cascade.every(k=>k==='cap'||eligible(r,k,draft)))continue;
+  unlimited++;
+  if(n&&Number.isFinite(n))frequencies[n]=(frequencies[n]||0)+1
+ }
+ counts=[0];
+ for(let i=1;i<=largest;i++)counts[i]=counts[i-1]+(frequencies[i]||0);
+ return Array.from({length:largest},(_,i)=>capName(i+1))
+}
+function countBadge(n){
+ return '<span class="capBadge">'+fmt(n===undefined?unlimited:counts[Math.min(n,counts.length-1)])+' hasil</span>'
+}
+function capSuggest(q){
+ const list=el('choices');
+ const n=Number(q),valid=/^\d+$/.test(q)&&Number.isSafeInteger(n)&&n>0;
+ found=q?(valid?[capName(n)]:[]):options;
+ shown=0;
+ list.innerHTML=(q?'':'<button onclick="selectValue(-1)">Semua'+countBadge()+'</button>')+
+ (q&&!valid?'<p>Masukkan bilangan bulat mulai dari 1.</p>':'');
+ list.scrollTop=0;
+ more();
+ if(q)list.insertAdjacentHTML('beforeend','<button onclick="selectValue(-1)">Semua'+countBadge()+'</button>');
+ list.insertAdjacentHTML('beforeend','<p class="capHelp">Batas mencakup jurusanmu. D-IV Akuntansi dan S-1 Akuntansi dihitung terpisah. Pilih Semua untuk menyertakan formasi tanpa batas jurusan.</p>');
+ list.onscroll=()=>{if(list===el('choices')&&list.scrollTop+list.clientHeight>=list.scrollHeight-160)more()}
+}
 const generic=m=>/^(semua|segala|seluruh) (jurusan|program studi|bidang ilmu)$/.test(norm(m));
 function majorCount(r){
  const entries=edu(r);
@@ -211,7 +247,7 @@ function eligible(r,k,f){
  if(k==='major')return edu(r).some(([l,m])=>l===f.level&&(norm(m)===norm(value)||generic(m)));
  if(k==='cap'){
   const n=majorCount(r);
-  return !!n&&n<=limits.indexOf(value)+1
+  return !!n&&n<=capNumber(value)
  }
  if(k==='min')return +r.jumlah>=+value;
  if(k==='doc')return docs(r).some(d=>String(d.nama).replace(/<[^>]*>/g,'')===value);
@@ -234,6 +270,7 @@ function money(value){
  return Number.isFinite(n)&&n>0?n:null
 }
 function sortResults(data,mode){
+ if(mode==='Jurusan paling sedikit')return data.map(r=>({r,n:majorCount(r)||Infinity})).sort((a,b)=>a.n===b.n?0:a.n-b.n).map(x=>x.r);
  if(mode.startsWith('Gaji')){
   const high=mode==='Gaji minimum tertinggi';
   const byPay=data.map(r=>({r,pay:money(r.penghasilan_min)}));
@@ -256,8 +293,8 @@ function badge(x){
  return '<div class="badge '+(status==='Wajib'?'must':status==='Opsional'?'optional':'unknown')+'">'+status+'</div>'+(label&&![status.toLowerCase(),'tidak wajib'].includes(label.toLowerCase())?'<p>'+esc(label)+'</p>':'')
 }
 function values(k){
- if(k==='cap')return limits;
- if(k==='sort')return ['Gaji minimum tertinggi','Gaji minimum terendah','Kuota terbesar','Kuota terkecil','Jabatan A–Z'];
+ if(k==='cap')return capOptions();
+ if(k==='sort')return ['Gaji minimum tertinggi','Gaji minimum terendah','Kuota terbesar','Kuota terkecil','Jurusan paling sedikit','Jabatan A–Z'];
  const prior=cascade.slice(0,cascade.indexOf(k)).filter(key=>draft[key]);
  let set=new Set(),majorKeys=new Set();
  for(let r of pool){
@@ -291,33 +328,39 @@ window.addEventListener('resize',sizePicker);
 function picker(k){
  offset=$('.fields').scrollTop;pickKey=k;options=values(k);
  modal('<div class=pickHead><button class=plain onclick="showFields()" aria-label="Kembali ke filter">‹</button><h2>'+fields[k]+'</h2><button class="right plain" onclick="hide()" aria-label="Tutup">'+icon(7)+'</button></div><input autocomplete=off autocorrect=off spellcheck=false type=search id=find placeholder="Ketik untuk mencari…" oninput="suggest()"><div id=choices></div>');
+ if(k==='cap'){
+  const input=el('find');
+  input.inputMode='numeric';input.placeholder='Ketik batas atau pilih di bawah';
+  input.enterKeyHint='done';
+  input.onkeydown=e=>{if(e.key==='Enter'&&input.value.trim()&&found.length===1){e.preventDefault();selectValue(0)}}
+ }
  $('.sheet').classList.add('pickerSheet');
  sizePicker();
  suggest()
 }
 function suggest(){
  const q=el('find').value.trim();
+ if(pickKey==='cap')return capSuggest(q);
  const token=v=>pickKey==='level'?norm(v).replace(/ /g,'').replace(/^d(iv|iii|ii|i)$/,(_,n)=>'d'+['','i','ii','iii','iv'].indexOf(n)):norm(v);
  found=options.filter(v=>norm(v).includes(norm(q))||token(v).includes(token(q)));
  if(pickKey==='min'&&/^\d+$/.test(q)&&!found.includes(q)&&options.some(v=>+v>=+q))found.unshift(q);
  shown=0;el('choices').innerHTML='<button onclick="selectValue(-1)">'+(pickKey==='sort'?'Urutan sumber':'Semua')+'</button>';
  el('choices').scrollTop=0;more();
- if(pickKey==='cap')el('choices').insertAdjacentHTML('beforeend','<p class="capHelp">Hanya 1 berarti khusus jurusanmu. Maksimal 2 juga mencakup satu jurusan lain. D-IV Akuntansi dan S-1 Akuntansi dihitung sebagai dua jurusan berbeda. Pilih Semua untuk menampilkan hasil tanpa batas jumlah jurusan.</p>');
  if(!found.length)el('choices').insertAdjacentHTML('beforeend','<p>Tidak ada pilihan yang cocok.</p>');
  el('choices').onscroll=e=>{const x=e.target;if(x!==el('choices'))return;if(x.scrollTop+x.clientHeight>=x.scrollHeight-150)more()}
 }
 function more(){
  let html='';
  for(let end=Math.min(found.length,shown+50);shown<end;shown++){
-  let v=found[shown];html+='<button class="'+(draft[pickKey]===v?'soft':'')+'" onclick="selectValue('+shown+')">'+(pickKey==='instansi'?brand(v):'')+esc(v)+'</button>'
+  let v=found[shown];html+='<button class="'+(draft[pickKey]===v?'soft':'')+'" onclick="selectValue('+shown+')">'+(pickKey==='instansi'?brand(v):'')+esc(v)+(pickKey==='cap'?countBadge(capNumber(v)):'')+'</button>'
  }
- el('choices').insertAdjacentHTML('beforeend',html)
+ const help=el('choices').querySelector('.capHelp');if(help)help.insertAdjacentHTML('beforebegin',html);else el('choices').insertAdjacentHTML('beforeend',html)
 }
 function selectValue(i){
  if(pickKey==='level'&&draft.level!==found[i]){delete draft.major;delete draft.cap}
  if(pickKey==='major'&&(i<0||generic(found[i])))delete draft.cap;
  if(i<0)delete draft[pickKey];else draft[pickKey]=found[i];
- reconcile(pickKey);
+ if(pickKey!=='cap')reconcile(pickKey);
  showFields()
 }
 function resetFilters(){draft={};query=el('q').value='';apply()}
