@@ -175,7 +175,7 @@ function majorCount(r){
  const entries=edu(r);
  if(!entries.length)return null;
  if(entries.some(([,m])=>generic(m)))return Infinity;
- return new Set(entries.map(([,m])=>norm(m))).size
+ return new Set(entries.map(([l,m])=>l+" "+norm(m))).size
 }
 function countText(r){
  const n=majorCount(r);
@@ -302,7 +302,7 @@ function suggest(){
  if(pickKey==='min'&&/^\d+$/.test(q)&&!found.includes(q)&&options.some(v=>+v>=+q))found.unshift(q);
  shown=0;el('choices').innerHTML='<button onclick="selectValue(-1)">'+(pickKey==='sort'?'Urutan sumber':'Semua')+'</button>';
  el('choices').scrollTop=0;more();
- if(pickKey==='cap')el('choices').insertAdjacentHTML('beforeend','<p class="capHelp">Hanya 1 berarti khusus jurusanmu. Maksimal 2 juga mencakup satu jurusan lain. Nama jurusan yang sama di beberapa jenjang dihitung sekali. Pilih Semua untuk menampilkan hasil tanpa batas jumlah jurusan.</p>');
+ if(pickKey==='cap')el('choices').insertAdjacentHTML('beforeend','<p class="capHelp">Hanya 1 berarti khusus jurusanmu. Maksimal 2 juga mencakup satu jurusan lain. D-IV Akuntansi dan S-1 Akuntansi dihitung sebagai dua jurusan berbeda. Pilih Semua untuk menampilkan hasil tanpa batas jumlah jurusan.</p>');
  if(!found.length)el('choices').insertAdjacentHTML('beforeend','<p>Tidak ada pilihan yang cocok.</p>');
  el('choices').onscroll=e=>{const x=e.target;if(x!==el('choices'))return;if(x.scrollTop+x.clientHeight>=x.scrollHeight-150)more()}
 }

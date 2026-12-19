@@ -124,25 +124,26 @@ with sync_playwright() as p:
  'S-1 AKUNTANSI | D-IV AKUNTANSI | S1 Akuntansi',
  'S-1 HUKUM | S-1 AKUNTANSI',
  'D-IV AKUNTANSI | S-1 SISTEM INFORMASI | S-1 TEKNIK INFORMATIKA | S-1 AKUNTANSI | S-1 ILMU EKONOMI | S-1 EKONOMI | S-1 MANAJEMEN | S-1 HUKUM | S-1 EKONOMI PEMBANGUNAN | S-1 TEKNOLOGI INFORMASI | S-1 ADMINISTRASI PUBLIK | S-1 ILMU HUKUM | S-1 ILMU PEMERINTAHAN',
- 'S-1 SEMUA JURUSAN','S-1 HUKUM','S-1 AKUNTANSI | D-III TEKNIK'
+ 'S-1 SEMUA JURUSAN','S-1 HUKUM','S-1 AKUNTANSI | D-III TEKNIK','S-1 AKUNTANSI | S1 Akuntansi','D-IV AKUNTANSI','D-IV AKUNTANSI | S-1 AKUNTANSI | S-1 HUKUM'
  ].map((nama_pendidikan,i)=>({nama_pendidikan,nama_jabatan:'Analis '+i,instansi:'Instansi '+i,nama_event:'Seleksi CASN Nasional 2026',jenis_formasi:'UMUM',jenis_pengadaan:'CPNS',jobdesc:'Melakukan penelaahan teknis kebijakan.'}))});choose(0);filterBox()""")
  assert t.locator('#cap').is_disabled()
  select('level','S-1')
  select('major','AKUNTANSI')
+ assert t.evaluate('pool.map(r=>majorCount(r)===Infinity?-1:majorCount(r))')==[2,2,13,-1,1,2,1,1,3]
  select('cap','Hanya 1 jurusan')
- assert t.evaluate("values('instansi')")==['Instansi 0']
+ assert t.evaluate("values('instansi')")==['Instansi 6']
  t.get_by_text('Terapkan',exact=True).click()
  assert t.locator('article').count()==1
  t.evaluate('filterBox()')
  select('cap','Maksimal 2 jurusan')
  t.get_by_text('Terapkan',exact=True).click()
- assert t.locator('article h3').all_text_contents()==['Analis 0','Analis 1','Analis 5']
+ assert t.locator('article h3').all_text_contents()==['Analis 0','Analis 1','Analis 5','Analis 6']
  t.evaluate('filterBox()')
  select('cap','Semua')
  t.get_by_text('Terapkan',exact=True).click()
- assert t.locator('article').count()==5
+ assert t.locator('article').count()==7
  t.get_by_text('Analis 2',exact=True).click()
- assert t.locator('.details .majorCount').inner_text()=='12 jurusan'
+ assert t.locator('.details .majorCount').inner_text()=='13 jurusan'
  assert t.locator('.qualifications li').count()==13
  assert 'S-1 AKUNTANSI' in t.locator('.chosen').inner_text()
  assert t.evaluate("document.querySelector('.sheet').scrollWidth<=innerWidth")
