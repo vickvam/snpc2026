@@ -46,3 +46,7 @@ CASN 2026 Tracker memakai nama dan ikon baru dengan ID aplikasi yang sama. Cari 
 ## Versi 1.6.0
 
 Cari di SSCASN membuka tautan BKN melalui browser eksternal Android. Jika tautan khusus tidak tersedia, aplikasi membuka daftar SSCASN dengan fragmen teks. Pemilihan seleksi dan formasi di browser mungkin perlu dilakukan manual. Ringkasan formasi tetap tersedia di detail. Sinkronisasi tetap menggunakan halaman dalam aplikasi. Daftar saran menyesuaikan tinggi area yang terlihat saat mengetik dan label Ganti mendapat ruang tersendiri.
+
+## Versi 1.7.0
+
+Pilih jenjang dan jurusan spesifik, lalu buka Jumlah jurusan per formasi. Hanya 1 jurusan membatasi hasil ke jurusan pilihan. Maksimal 2 jurusan juga menerima satu jurusan tambahan. Semua menghapus batas jumlah tetapi mempertahankan jenjang dan jurusan pilihan. Hitungan mencakup semua jenjang dan menggabungkan nama jurusan yang sama. Formasi terbuka untuk semua jurusan hanya masuk hasil tanpa batas. Kualifikasi yang cocok ditandai dan diurutkan paling atas pada detail.

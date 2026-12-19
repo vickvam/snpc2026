@@ -67,7 +67,18 @@ button.event.current{display:grid;grid-template-columns:minmax(0,1fr) max-conten
 #choices button{display:flex;align-items:center;white-space:normal;line-height:1.5;word-break:normal;overflow-wrap:anywhere;min-height:50px;height:auto;padding:13px 6px}
 #choices button .brand{flex-shrink:0}
 @media(max-height:320px){.sheet.pickerSheet{gap:5px;padding:6px 14px}.pickHead button{height:34px}.pickerSheet #find{min-height:42px;padding:8px}}
-#toast{pointer-events:none}</style>
+#toast{pointer-events:none} .details{margin:18px 0 0}
+.details>div{padding:15px 0;border-bottom:1px solid #d9e6e3}
+.details dt,.profile .caption{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:12px;font-weight:800;line-height:1.5;letter-spacing:.65px;text-transform:uppercase;color:#086052}
+.details dt:before{content:'';height:15px;width:4px;border-radius:4px;background:#22a283}
+.details dd{margin:7px 0 0;font-size:15px;font-weight:400;color:#263947;line-height:1.65}
+.majorCount{color:#59408c;background:#f0ebfc;border-radius:9px;padding:4px 9px;display:inline-block;letter-spacing:0;font-size:12px;line-height:1.45;font-weight:700;text-transform:none}
+.qualifications{margin:9px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.qualifications li{padding:9px 12px;background:#f3f6f7;color:#253a46;font-size:13px;border-radius:10px;line-height:1.55}
+.qualifications .chosen{background:#e0f6ec;color:#104d42;font-weight:700;border:1px solid #96d8bf}
+.chosen strong{font-size:11px;display:block;color:#11624c;margin-bottom:2px}
+.capHelp{padding:12px 14px;background:#edf6f4;border-radius:12px;color:#34544e}
+</style>
 <header><svg width="38" height="38" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#0b3341"/><path fill="#53dece" d="M70 25A32 32 0 1 0 79 56L68 56A21 21 0 1 1 62 33Z"/><path fill="#f6d37a" d="M32 46L39 39L48 48L72 24L79 31L48 62Z"/></svg>CASN 2026 Tracker<button class="right soft" style="font-size:12px" onclick="sync()" id="sync"></button></header>
 <main></main><nav></nav><div id=overlay hidden onclick="if(event.target===this)hide()"><section class=sheet></section></div><div id=toast hidden></div><input id=file type=file hidden onchange="importFile(this)">
 <script>
@@ -158,14 +169,50 @@ function degree(m){
 }
 const eduCache=new Map();
 function edu(r){let k=r.nama_pendidikan;if(!eduCache.has(k))eduCache.set(k,majors(k).map(degree));return eduCache.get(k)}
-const fields={level:'Jenjang',major:'Jurusan',instansi:'Instansi',lokasi_formasi:'Penempatan',jenis_pengadaan:'Pengadaan',jenis_formasi:'Jenis formasi',doc:'Dokumen',min:'Minimal kuota',sort:'Urutkan'};
+const limits=['Hanya 1 jurusan','Maksimal 2 jurusan'];
+const generic=m=>/^(semua|segala|seluruh) (jurusan|program studi|bidang ilmu)$/.test(norm(m));
+function majorCount(r){
+ const entries=edu(r);
+ if(!entries.length)return null;
+ if(entries.some(([,m])=>generic(m)))return Infinity;
+ return new Set(entries.map(([,m])=>norm(m))).size
+}
+function countText(r){
+ const n=majorCount(r);
+ if(!n)return '';
+ return n===Infinity?'Terbuka untuk semua jurusan pada jenjang terkait':n+' jurusan'
+}
+function qualifications(r){
+ const seen=new Set(),entries=[];
+ for(const raw of majors(r.nama_pendidikan)){
+  const [l,m]=degree(raw),key=l+' '+norm(m);
+  if(seen.has(key))continue;
+  seen.add(key);
+  const hit=filters.major&&l===filters.level&&(generic(m)||norm(m)===norm(filters.major));
+  entries.push({raw,hit})
+ }
+ entries.sort((a,b)=>Number(!!b.hit)-Number(!!a.hit));
+ return '<ul class="qualifications">'+entries.map(e=>'<li class="'+(e.hit?'chosen':'')+'">'+(e.hit?'<strong>✓ Sesuai pilihan</strong>':'')+esc(e.raw)+'</li>').join('')+'</ul>'
+}
+function detailFields(r){
+ const pairs=[['Seleksi',r.nama_event],['Pengadaan',r.jenis_pengadaan],['Jenis formasi',r.jenis_formasi],['Pendidikan',r.nama_pendidikan],['Uraian kerja',r.jobdesc]];
+ return '<dl class="details">'+pairs.filter(([,v])=>v!=null&&v!=='').map(([k,v])=>{
+ const education=k==='Pendidikan';
+ return '<div><dt>'+k+(education?' <span class=majorCount>'+countText(r)+'</span>':'')+'</dt><dd>'+(education?qualifications(r):esc(String(v).replace(/<[^>]*>/g,' ')))+'</dd></div>'
+ }).join('')+'</dl>'
+}
+const fields={level:'Jenjang',major:'Jurusan',cap:'Jumlah jurusan per formasi',instansi:'Instansi',lokasi_formasi:'Penempatan',jenis_pengadaan:'Pengadaan',jenis_formasi:'Jenis formasi',doc:'Dokumen',min:'Minimal kuota',sort:'Urutkan'};
 const levels=['S-3','S-2','S-1','SPESIALIS','PROFESI','D-IV','D-III','D-II','D-I','SMA SEDERAJAT','SMA','SMK','MA','SLTA','SMP','SLTP','SD','Lainnya'];
 const cascade=Object.keys(fields).filter(k=>k!=='sort');
 function eligible(r,k,f){
  const value=f[k];
  if(!value)return true;
  if(k==='level')return edu(r).some(([l])=>l===value);
- if(k==='major')return edu(r).some(([l,m])=>l===f.level&&(m===value||norm(m)==='semua jurusan'));
+ if(k==='major')return edu(r).some(([l,m])=>l===f.level&&(norm(m)===norm(value)||generic(m)));
+ if(k==='cap'){
+  const n=majorCount(r);
+  return !!n&&n<=limits.indexOf(value)+1
+ }
  if(k==='min')return +r.jumlah>=+value;
  if(k==='doc')return docs(r).some(d=>String(d.nama).replace(/<[^>]*>/g,'')===value);
  return String(r[k])===value
@@ -209,12 +256,13 @@ function badge(x){
  return '<div class="badge '+(status==='Wajib'?'must':status==='Opsional'?'optional':'unknown')+'">'+status+'</div>'+(label&&![status.toLowerCase(),'tidak wajib'].includes(label.toLowerCase())?'<p>'+esc(label)+'</p>':'')
 }
 function values(k){
+ if(k==='cap')return limits;
  if(k==='sort')return ['Gaji minimum tertinggi','Gaji minimum terendah','Kuota terbesar','Kuota terkecil','Jabatan A–Z'];
  const prior=cascade.slice(0,cascade.indexOf(k)).filter(key=>draft[key]);
- let set=new Set();
+ let set=new Set(),majorKeys=new Set();
  for(let r of pool){
   if(!prior.every(key=>eligible(r,key,draft)))continue;
-  if(k==='level'||k==='major'){for(const [l,m] of edu(r))if(k==='level')set.add(l);else if(l===draft.level)set.add(m)}
+  if(k==='level'||k==='major'){for(const [l,m] of edu(r))if(k==='level')set.add(l);else if(l===draft.level&&!majorKeys.has(norm(m))){majorKeys.add(norm(m));set.add(m)}}
   else if(k==='doc'){for(const d of docs(r))set.add(String(d.nama).replace(/<[^>]*>/g,''))}
   else {let v=k==='min'?r.jumlah:r[k];if(v!=null&&String(v).trim())set.add(String(v))}
  }
@@ -225,8 +273,8 @@ function filterBox(){draft={...filters};offset=0;showFields()}
 function showFields(){
  pickKey='';
  modal('<h2>Filter formasi</h2><div class=fields>'+Object.entries(fields).map(([k,v])=>{
- const off=k==='major'&&!draft.level;
- return '<button id="'+k+'" '+(off?'disabled':'')+' onclick="picker(\''+k+'\')"><span><small>'+v+'</small>'+esc(draft[k]||(off?'Pilih jenjang dulu':k==='sort'?'Urutan sumber':'Semua'))+'</span><span class=right>⌄</span></button>'
+ const off=k==='major'&&!draft.level||k==='cap'&&(!draft.major||generic(draft.major));
+ return '<button id="'+k+'" '+(off?'disabled':'')+' onclick="picker(\''+k+'\')"><span><small>'+v+'</small>'+esc(draft[k]||(off?(k==='cap'?'Pilih jurusan spesifik dulu':'Pilih jenjang dulu'):k==='sort'?'Urutan sumber':'Semua'))+'</span><span class=right>⌄</span></button>'
  }).join('')+'</div><div class=actions><button class=soft onclick="resetFilters()">Reset</button><button class=primary onclick="apply()">Terapkan</button></div>');
  $('.fields').scrollTop=offset
 }
@@ -254,6 +302,7 @@ function suggest(){
  if(pickKey==='min'&&/^\d+$/.test(q)&&!found.includes(q)&&options.some(v=>+v>=+q))found.unshift(q);
  shown=0;el('choices').innerHTML='<button onclick="selectValue(-1)">'+(pickKey==='sort'?'Urutan sumber':'Semua')+'</button>';
  el('choices').scrollTop=0;more();
+ if(pickKey==='cap')el('choices').insertAdjacentHTML('beforeend','<p class="capHelp">Hanya 1 berarti khusus jurusanmu. Maksimal 2 juga mencakup satu jurusan lain. Nama jurusan yang sama di beberapa jenjang dihitung sekali. Pilih Semua untuk menampilkan hasil tanpa batas jumlah jurusan.</p>');
  if(!found.length)el('choices').insertAdjacentHTML('beforeend','<p>Tidak ada pilihan yang cocok.</p>');
  el('choices').onscroll=e=>{const x=e.target;if(x!==el('choices'))return;if(x.scrollTop+x.clientHeight>=x.scrollHeight-150)more()}
 }
@@ -265,14 +314,15 @@ function more(){
  el('choices').insertAdjacentHTML('beforeend',html)
 }
 function selectValue(i){
- if(pickKey==='level'&&draft.level!==found[i])delete draft.major;
+ if(pickKey==='level'&&draft.level!==found[i]){delete draft.major;delete draft.cap}
+ if(pickKey==='major'&&(i<0||generic(found[i])))delete draft.cap;
  if(i<0)delete draft[pickKey];else draft[pickKey]=found[i];
  reconcile(pickKey);
  showFields()
 }
 function resetFilters(){draft={};query=el('q').value='';apply()}
 function apply(){filters={...draft};hide();limit=20;render()}
-function removeFilter(k){delete filters[k];if(k==='level')delete filters.major;limit=20;render()}
+function removeFilter(k){delete filters[k];if(k==='level')delete filters.major;if(k==='level'||k==='major')delete filters.cap;limit=20;render()}
 function match(r){
  return (!query||r._s.includes(norm(query)))&&cascade.every(k=>eligible(r,k,filters))
 }
@@ -285,7 +335,7 @@ function render(){
 
  el('list').innerHTML=(!page?'<h2>'+fmt(visible.length)+' hasil</h2>'+(filters.sort?.startsWith('Gaji')?'<p>Urutan berdasarkan gaji minimum. Formasi tanpa gaji minimum tampil terakhir.</p>':''):'')+(!visible.length?'<article>'+(page?'Simpan formasi dengan ikon penanda di Jelajah untuk melihat favorit dan menyiapkan berkas.':'Hasil tidak ditemukan. Coba kurangi filter atau ubah kata kunci.')+'</article>':'')+visible.slice(0,limit).map((r,i)=>{
  const d=docs(r), count=d.filter(x=>checks[key(r,x)]).length;
- return '<article onclick="detail('+i+')"><div class=row><span class=tag>'+esc(r.jenis_pengadaan||'ASN')+'</span><span class=muted>'+esc(r.jenis_formasi)+'</span><button class="plain right" aria-label="Favorit" onclick="event.stopPropagation();star('+i+')">'+icon(1,22,!!fav[r._id])+'</button></div>'+((page||!selected.id)&&r.nama_event?'<small class=muted>'+esc(r.nama_event)+'</small>':'')+'<h3>'+esc(r.nama_jabatan)+'</h3><div class=row>'+brand(r.instansi)+'<b>'+esc(r.instansi)+'</b></div><p>'+icon(5,15)+' '+esc(r.lokasi_formasi||'Lokasi belum tersedia')+'</p><p class=snippet>'+icon(8,16)+' '+esc(!page&&filters.level?majors(r.nama_pendidikan).filter(m=>degree(m)[0]===filters.level).join(' · '):r.nama_pendidikan||'Cek kualifikasi di instansi')+'</p>'+stats(r)+(page===1?'<progress value="'+count+'" max="'+(d.length||1)+'"></progress><p>'+count+' dari '+d.length+' berkas siap</p>':'')+'<div class="row line"><b>Lihat detail</b><span class=right>'+d.length+' berkas '+icon(6,15)+'</span></div>'+browserButton(r,i)+'</article>'
+ return '<article onclick="detail('+i+')"><div class=row><span class=tag>'+esc(r.jenis_pengadaan||'ASN')+'</span><span class=muted>'+esc(r.jenis_formasi)+'</span><button class="plain right" aria-label="Favorit" onclick="event.stopPropagation();star('+i+')">'+icon(1,22,!!fav[r._id])+'</button></div>'+((page||!selected.id)&&r.nama_event?'<small class=muted>'+esc(r.nama_event)+'</small>':'')+'<h3>'+esc(r.nama_jabatan)+'</h3><div class=row>'+brand(r.instansi)+'<b>'+esc(r.instansi)+'</b></div><p>'+icon(5,15)+' '+esc(r.lokasi_formasi||'Lokasi belum tersedia')+'</p><p class=snippet>'+icon(8,16)+' '+esc(!page&&filters.level?majors(r.nama_pendidikan).filter(m=>degree(m)[0]===filters.level).join(' · '):r.nama_pendidikan||'Cek kualifikasi di instansi')+'</p>'+(countText(r)?'<span class=majorCount>'+countText(r)+'</span>':'')+stats(r)+(page===1?'<progress value="'+count+'" max="'+(d.length||1)+'"></progress><p>'+count+' dari '+d.length+' berkas siap</p>':'')+'<div class="row line"><b>Lihat detail</b><span class=right>'+d.length+' berkas '+icon(6,15)+'</span></div>'+browserButton(r,i)+'</article>'
  }).join('')+(visible.length>limit?'<button class="wide moreResults" onclick="limit+=20;render()">Tampilkan lagi</button>':'')
 }
 function star(i){let r=visible[i];if(fav[r._id])delete fav[r._id];else fav[r._id]=r;localStorage.fav=JSON.stringify(fav);if(page)go(1);else render()}
@@ -322,7 +372,7 @@ function vacancy(i,fromDetail){
  sheet.innerHTML='<div class="row topbar"><button class=plain onclick="hide();'+(fromDetail?'detail('+i+')':'')+'">‹ &nbsp; Kembali</button><button aria-label="Tutup" class="right plain" onclick="hide()">'+icon(7)+'</button></div>'+
  '<div class=profile><section><div class=heading>'+brand(r.instansi)+'<div><h3>'+esc(r.nama_jabatan)+'</h3><p>'+esc(r.instansi)+'</p><span class=tag>'+esc(r.nama_event||'Seleksi')+'</span><span class="tag pink">'+esc(r.jenis_pengadaan)+'</span></div></div>'+register+
  '<div class=facts>'+fact(9,'Kebutuhan',r.jumlah!=null?esc(r.jumlah)+' orang':'–')+fact(10,'Jenis formasi',esc(r.jenis_formasi||'–'))+fact(11,'Rentang usia',age)+fact(12,'Estimasi gaji',salary)+'</div></section>'+
- block(5,'Lokasi penempatan',r.lokasi_formasi)+block(8,'Kualifikasi pendidikan',r.nama_pendidikan)+block(2,'Uraian kerja',r.jobdesc)+
+ block(5,'Lokasi penempatan',r.lokasi_formasi)+(r.nama_pendidikan?'<section><span class=caption>Kualifikasi pendidikan</span>'+qualifications(r)+'</section>':'')+block(2,'Uraian kerja',r.jobdesc)+
  (d.length?'<section><span class=caption>Persyaratan administrasi</span>'+d.map(x=>'<div class=line>'+esc(String(x.nama).replace(/<[^>]*>/g,' '))+badge(x)+'</div>').join('')+'</section>':'')+'</div>'+
  '<p class=source id=lookupState>'+(demo?'Simulasi · Data fiktif':esc(source)+' · Data tersimpan'+(date?' · '+new Date(date).toLocaleDateString('id-ID'):'') )+'</p>'+
  '<button class="wide soft" onclick="hide();detail('+i+')">Favorit &amp; berkas</button>'+browserButton(r,i);
@@ -334,7 +384,7 @@ function browserButton(r,i,detailView=false){
 function detail(i){
  let r=visible[i],d=docs(r);
  modal((demo?'<span class="tag gold">Simulasi</span>':'')+'<h2>'+esc(r.nama_jabatan)+'</h2><div class=row>'+brand(r.instansi)+'<b>'+esc(r.instansi)+'</b></div><p>'+esc(r.lokasi_formasi)+'</p>'+stats(r)+browserButton(r,i,true)+'<button style="margin-top:10px" class="soft wide" onclick="star('+i+');hide()">'+icon(1,18,!!fav[r._id])+(fav[r._id]?'Hapus dari favorit':'Simpan favorit')+'</button>'+
- [['Seleksi',r.nama_event],['Pengadaan',r.jenis_pengadaan],['Jenis formasi',r.jenis_formasi],['Pendidikan',r.nama_pendidikan],['Uraian kerja',r.jobdesc]].filter(x=>x[1]!=null&&x[1]!=='').map(([k,v])=>'<span class=key>'+k+'</span>'+esc(String(v).replace(/<[^>]*>/g,' '))).join('')+'<h3 class=line>Checklist berkas</h3><p>'+(d.length?'Centang berkas yang sudah siap. Formasi otomatis masuk Favorit.':'Data berkas belum tersedia. Periksa pengumuman instansi.')+'</p>'+d.map((x,j)=>'<label class=row><input type=checkbox '+(checks[key(r,x)]?'checked':'')+' onchange="tick('+i+','+j+',this)"><div>'+esc(String(x.nama).replace(/<[^>]*>/g,' '))+badge(x)+'</div></label>').join(''))
+ detailFields(r)+'<h3 class=line>Checklist berkas</h3><p>'+(d.length?'Centang berkas yang sudah siap. Formasi otomatis masuk Favorit.':'Data berkas belum tersedia. Periksa pengumuman instansi.')+'</p>'+d.map((x,j)=>'<label class=row><input type=checkbox '+(checks[key(r,x)]?'checked':'')+' onchange="tick('+i+','+j+',this)"><div>'+esc(String(x.nama).replace(/<[^>]*>/g,' '))+badge(x)+'</div></label>').join(''))
 }
 go(0)
 </script></html>

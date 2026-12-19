@@ -120,3 +120,34 @@ with sync_playwright() as p:
  assert 'Unit 0' in t.inner_text('.vacancy')
  assert t.locator('.register').is_visible()
  assert not errors,errors
+ t.evaluate("""hide();load({source:'Simulasi',data:[
+ 'S-1 AKUNTANSI | D-IV AKUNTANSI | S1 Akuntansi',
+ 'S-1 HUKUM | S-1 AKUNTANSI',
+ 'D-IV AKUNTANSI | S-1 SISTEM INFORMASI | S-1 TEKNIK INFORMATIKA | S-1 AKUNTANSI | S-1 ILMU EKONOMI | S-1 EKONOMI | S-1 MANAJEMEN | S-1 HUKUM | S-1 EKONOMI PEMBANGUNAN | S-1 TEKNOLOGI INFORMASI | S-1 ADMINISTRASI PUBLIK | S-1 ILMU HUKUM | S-1 ILMU PEMERINTAHAN',
+ 'S-1 SEMUA JURUSAN','S-1 HUKUM','S-1 AKUNTANSI | D-III TEKNIK'
+ ].map((nama_pendidikan,i)=>({nama_pendidikan,nama_jabatan:'Analis '+i,instansi:'Instansi '+i,nama_event:'Seleksi CASN Nasional 2026',jenis_formasi:'UMUM',jenis_pengadaan:'CPNS',jobdesc:'Melakukan penelaahan teknis kebijakan.'}))});choose(0);filterBox()""")
+ assert t.locator('#cap').is_disabled()
+ select('level','S-1')
+ select('major','AKUNTANSI')
+ select('cap','Hanya 1 jurusan')
+ assert t.evaluate("values('instansi')")==['Instansi 0']
+ t.get_by_text('Terapkan',exact=True).click()
+ assert t.locator('article').count()==1
+ t.evaluate('filterBox()')
+ select('cap','Maksimal 2 jurusan')
+ t.get_by_text('Terapkan',exact=True).click()
+ assert t.locator('article h3').all_text_contents()==['Analis 0','Analis 1','Analis 5']
+ t.evaluate('filterBox()')
+ select('cap','Semua')
+ t.get_by_text('Terapkan',exact=True).click()
+ assert t.locator('article').count()==5
+ t.get_by_text('Analis 2',exact=True).click()
+ assert t.locator('.details .majorCount').inner_text()=='12 jurusan'
+ assert t.locator('.qualifications li').count()==13
+ assert 'S-1 AKUNTANSI' in t.locator('.chosen').inner_text()
+ assert t.evaluate("document.querySelector('.sheet').scrollWidth<=innerWidth")
+ t.evaluate("hide();filterBox()")
+ select('cap','Hanya 1 jurusan')
+ select('level','D-IV')
+ assert t.evaluate("!draft.cap&&!draft.major")
+ assert not errors,errors
